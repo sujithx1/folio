@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AuthLayout, GoogleButton } from "@/features/auth/auth-layout";
 import { authClient, authFeaturesQuery, loadSession, refreshSession, WEB_URL } from "@/lib/auth-client";
+import { isNative } from "@/lib/platform";
 import { optionalString } from "@/lib/search-params";
 
 export const Route = createFileRoute("/signup")({
@@ -83,7 +84,8 @@ function Signup() {
         </>
       }
     >
-      {features.data?.google && (
+      {/* Google refuses to sign people in inside an app's web view, so the app offers email only. */}
+      {features.data?.google && !isNative && (
         <>
           <Button
             variant="outline"

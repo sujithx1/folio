@@ -21,6 +21,10 @@ bun run dev              # http://localhost:5180
 | `bun run build` | Production build into `dist/` |
 | `bun run gen:api` | Regenerate typed API client types from the running API's OpenAPI spec |
 | `bun run e2e` | Playwright tests in your installed Chrome (both dev servers must be running) |
+| `bun run app:dev` | Run the iOS app in the Simulator, loading from the dev server (hot reload) |
+| `bun run app:build` | Build the web app for the iOS app and copy it into `ios/` |
+| `bun run app:open` | Open the iOS project in Xcode |
+| `bun run app:assets` | Regenerate the app icon and launch screen from `assets/*.svg` |
 | `bun run typecheck` / `lint` / `format` | Checks |
 
 Run `gen:api` after changing API routes; `src/api/schema.d.ts` is generated.
@@ -40,8 +44,56 @@ src/
     sharing/      Share menu, public pages
     comments/     Comment threads
     realtime/     Live workspace events
+    mobile/       The phone layout: home screen, search, page header, bottom sheets
+  lib/platform.ts Everything that differs between a browser and the iOS app
   stores/         Small Zustand stores (UI, tree, recent pages, editor registry)
+ios/              The iOS app (Capacitor): an Xcode project that wraps the built web app
+assets/           App icon and launch screen drawings (SVG)
+capacitor.config.ts
 ```
+
+## Phones and the iOS app
+
+Below 768px wide Folio switches to a touch layout: a home screen with the page tree, search and
+"new page" under the thumb, one page per screen with a back button, bottom sheets in place of
+menus and side panels, and a formatting bar above the keyboard. It is the same code in a phone's
+browser and in the iOS app.
+
+The iOS app is this web app packaged with [Capacitor](https://capacitorjs.com). It needs a Mac
+with Xcode.
+
+```bash
+bun run dev              # the web dev server, as usual
+bun run app:dev          # pick a simulator; the app loads from the dev server with hot reload
+```
+
+To build the app with the web files inside it (what you ship):
+
+```bash
+cp .env.example .env.app # then set the three addresses below
+bun run app:build        # builds in "app" mode and copies the result into ios/
+bun run app:open         # Xcode: choose a device, Run or Archive
+```
+
+`.env.app` must hold full addresses, because the app's pages don't come from a website:
+
+| Variable | What it is |
+|---|---|
+| `VITE_API_URL` | The API, e.g. `https://api.example.com` |
+| `VITE_WS_URL` | The same server for live editing, e.g. `wss://api.example.com` |
+| `VITE_WEB_URL` | The website. Copied links and links in emails open there |
+
+Good to know:
+
+- The API always accepts the app (its pages have the origin `capacitor://localhost`), also when
+  `WEB_URL` limits it to one website. See `backend/src/lib/origins.ts`.
+- Sign-in uses the login token, so nothing else needs setting up. Google sign-in is hidden in the
+  app: Google doesn't allow it inside an app's web view.
+- Exports (Markdown, HTML, CSV, PDF) are file downloads and are offered in browsers only.
+- Before the App Store: change the bundle id (`appId` in `capacitor.config.ts` and the Xcode
+  project) to one registered to your Apple developer account.
+- Native code lives in `ios/App/App` (`App.swift`, `CapacitorView.swift`). After adding a
+  Capacitor plugin run `bunx cap sync ios`.
 
 ## Keyboard shortcuts
 

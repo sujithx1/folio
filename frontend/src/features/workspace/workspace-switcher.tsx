@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Check, ChevronsUpDown, LogOut, Monitor, Moon, Plus, Settings, Sun } from "lucide-react";
 import { useTheme } from "@/components/theme";
@@ -14,15 +14,15 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { WorkspaceIcon } from "@/components/user-avatar";
-import { authClient, type SessionUser, sessionQuery } from "@/lib/auth-client";
-import { clearOfflineData } from "@/lib/offline-cache";
+import type { SessionUser } from "@/lib/auth-client";
 import { useUi } from "@/stores/ui";
 import { type Workspace, workspacesQuery } from "./queries";
+import { useSignOut } from "./use-sign-out";
 
 export function WorkspaceSwitcher({ workspace, user }: { workspace: Workspace; user: SessionUser }) {
   const { data: list = [] } = useQuery(workspacesQuery);
   const navigate = useNavigate();
-  const qc = useQueryClient();
+  const signOut = useSignOut();
   const openSettings = useUi((s) => s.openSettings);
   const { theme, setTheme } = useTheme();
 
@@ -74,16 +74,7 @@ export function WorkspaceSwitcher({ workspace, user }: { workspace: Workspace; u
           </DropdownMenuSubContent>
         </DropdownMenuSub>
         <DropdownMenuSeparator />
-        <DropdownMenuItem
-          onSelect={async () => {
-            await authClient.signOut();
-            // Leave the app first: open screens would put their data straight back in the cache.
-            qc.setQueryData(sessionQuery.queryKey, null);
-            await navigate({ to: "/login" });
-            // Then nothing from this account stays on the device: cached data and offline page copies.
-            await clearOfflineData(qc);
-          }}
-        >
+        <DropdownMenuItem onSelect={() => void signOut()}>
           <LogOut className="size-4" /> Log out
         </DropdownMenuItem>
       </DropdownMenuContent>

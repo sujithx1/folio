@@ -35,6 +35,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { copyText, pageUrl } from "@/lib/platform";
 import { cn } from "@/lib/utils";
 import { useTree } from "@/stores/tree";
 import {
@@ -236,7 +237,7 @@ function RootSection({
         <button
           type="button"
           onClick={add}
-          className="grid size-5 place-items-center rounded opacity-0 hover:bg-sidebar-accent group-hover/section:opacity-100"
+          className="grid size-5 place-items-center rounded opacity-0 hover:bg-sidebar-accent group-hover/section:opacity-100 pointer-coarse:opacity-100"
           aria-label={`New ${label.toLowerCase()} page`}
         >
           <Plus className="size-3.5" />
@@ -356,7 +357,7 @@ function TreeRow({
           <button
             type="button"
             onClick={addChild}
-            className="grid size-5 shrink-0 place-items-center rounded opacity-0 hover:bg-foreground/10 group-hover/row:opacity-100"
+            className="grid size-5 shrink-0 place-items-center rounded opacity-0 hover:bg-foreground/10 group-hover/row:opacity-100 pointer-coarse:opacity-100"
             aria-label="Add a page inside"
           >
             <Plus className="size-3.5 text-muted-foreground" />
@@ -420,7 +421,7 @@ function RowMenu({ page, onRename }: { page: TreeItem; onRename: () => void }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="grid size-5 shrink-0 place-items-center rounded opacity-0 outline-none hover:bg-foreground/10 group-hover/row:opacity-100 data-[state=open]:opacity-100"
+        className="grid size-5 shrink-0 place-items-center rounded opacity-0 outline-none hover:bg-foreground/10 group-hover/row:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100"
         aria-label="Page actions"
         onPointerDown={(e) => e.stopPropagation()}
       >
@@ -431,12 +432,7 @@ function RowMenu({ page, onRename }: { page: TreeItem; onRename: () => void }) {
           {isFav ? <StarOff className="size-4" /> : <Star className="size-4" />}
           {isFav ? "Remove from favorites" : "Add to favorites"}
         </DropdownMenuItem>
-        <DropdownMenuItem
-          onSelect={() => {
-            navigator.clipboard.writeText(`${window.location.origin}/w/${workspaceId}/p/${page.id}`);
-            toast.success("Link copied");
-          }}
-        >
+        <DropdownMenuItem onSelect={() => void copyText(pageUrl(workspaceId, page.id))}>
           <Link2 className="size-4" /> Copy link
         </DropdownMenuItem>
         <DropdownMenuItem

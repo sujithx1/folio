@@ -475,7 +475,7 @@ function CalendarDay({
           <button
             type="button"
             onClick={onAdd}
-            className="grid size-5 place-items-center rounded opacity-0 hover:bg-accent group-hover/day:opacity-100"
+            className="grid size-5 place-items-center rounded opacity-0 hover:bg-accent group-hover/day:opacity-100 pointer-coarse:opacity-100"
             aria-label="Add on this day"
           >
             <Plus className="size-3" />

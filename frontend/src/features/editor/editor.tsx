@@ -3,6 +3,7 @@ import "@blocknote/shadcn/style.css";
 import { filterSuggestionItems, insertOrUpdateBlockForSlashMenu } from "@blocknote/core";
 import { CollaborationExtension } from "@blocknote/core/yjs";
 import {
+  FormattingToolbarController,
   getDefaultReactSlashMenuItems,
   SuggestionMenuController,
   useCreateBlockNote,
@@ -18,11 +19,13 @@ import { UserAvatar } from "@/components/user-avatar";
 import { PageIcon } from "@/features/pages/page-tree";
 import { pageKeys } from "@/features/pages/queries";
 import { membersQuery } from "@/features/workspace/queries";
+import { useIsPhone } from "@/lib/platform";
 import { useActiveEditor } from "@/stores/editor";
 import { usePendingImport } from "@/stores/imports";
 import { type FolioEditor, schema } from "./blocks";
 import { syntaxHighlighting } from "./highlighter";
 import { pasteHandler } from "./paste";
+import { EditorToolbar } from "./toolbar";
 import { type CollabState, FRAGMENT } from "./use-collab-doc";
 
 export type EditorHandle = { focusStart: () => void };
@@ -42,6 +45,7 @@ export const PageEditor = forwardRef<EditorHandle, Props>(function PageEditor(
 ) {
   const { resolvedTheme } = useTheme();
   const qc = useQueryClient();
+  const phone = useIsPhone();
 
   const editor = useCreateBlockNote(
     {
@@ -192,8 +196,12 @@ export const PageEditor = forwardRef<EditorHandle, Props>(function PageEditor(
       editable={editable}
       theme={resolvedTheme}
       slashMenu={false}
+      formattingToolbar={false}
+      // The block handle appears on hover, which a touch screen doesn't have.
+      sideMenu={!phone}
       className="folio-editor"
     >
+      <FormattingToolbarController formattingToolbar={EditorToolbar} />
       <SuggestionMenuController
         triggerCharacter="/"
         getItems={async (query) => filterSuggestionItems(slashItems(editor), query)}

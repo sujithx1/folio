@@ -95,7 +95,7 @@ export function Sidebar({
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-7 opacity-0 transition-opacity group-hover/sidebar:opacity-100"
+                className="size-7 opacity-0 transition-opacity group-hover/sidebar:opacity-100 pointer-coarse:opacity-100"
                 onClick={toggleSidebar}
                 aria-label="Close sidebar"
               >

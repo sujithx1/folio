@@ -42,7 +42,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
+import { MobilePageHeader } from "@/features/mobile/mobile-page-header";
 import { SharePopover } from "@/features/sharing/share-popover";
+import { copyText, pageUrl, useIsPhone } from "@/lib/platform";
 import { timeAgo } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { useActiveEditor } from "@/stores/editor";
@@ -64,7 +66,17 @@ export const canEdit = (page: Page) =>
 
 const HistoryDialog = lazy(() => import("./history-dialog").then((m) => ({ default: m.HistoryDialog })));
 
+/** The bar above a page: breadcrumbs and actions on a desktop, back and a menu on a phone. */
 export function PageHeaderBar({ page, actions }: { page: Page; actions?: ReactNode }) {
+  const phone = useIsPhone();
+  return phone ? (
+    <MobilePageHeader page={page} actions={actions} />
+  ) : (
+    <DesktopPageHeader page={page} actions={actions} />
+  );
+}
+
+function DesktopPageHeader({ page, actions }: { page: Page; actions?: ReactNode }) {
   const navigate = useNavigate();
   const sidebarOpen = useUi((s) => s.sidebarOpen);
   const fav = useFavorite(page.workspaceId);
@@ -200,12 +212,7 @@ function PageMenu({ page }: { page: Page }) {
             </DropdownMenuItem>
           )}
           <DropdownMenuSeparator />
-          <DropdownMenuItem
-            onSelect={() => {
-              navigator.clipboard.writeText(window.location.href);
-              toast.success("Link copied");
-            }}
-          >
+          <DropdownMenuItem onSelect={() => void copyText(pageUrl(page.workspaceId, page.id))}>
             <Link2 className="size-4" /> Copy link
           </DropdownMenuItem>
           <DropdownMenuItem
@@ -396,7 +403,7 @@ export function PageTitleBlock({
       {style && (
         <div className="folio-cover group/cover relative h-[30vh] max-h-72 min-h-36 w-full" style={style}>
           {editable && (
-            <div className="absolute right-4 bottom-3 flex gap-1 opacity-0 transition-opacity group-hover/cover:opacity-100">
+            <div className="absolute right-4 bottom-3 flex gap-1 opacity-0 transition-opacity group-hover/cover:opacity-100 pointer-coarse:opacity-100">
               <CoverPicker onChange={(cover) => update.mutate({ cover })}>
                 <Button size="sm" variant="secondary" className="h-7 bg-background/80 text-xs backdrop-blur">
                   Change cover
@@ -416,8 +423,8 @@ export function PageTitleBlock({
       )}
       <div
         className={cn(
-          "group/title mx-auto w-full px-12 sm:px-24",
-          (compact || page.type === "database") && "px-6 sm:px-12",
+          "group/title mx-auto w-full px-5 sm:px-24",
+          (compact || page.type === "database") && "px-5 sm:px-12",
           compact && "[&_.mt-16]:mt-4",
           page.fullWidth || page.type === "database" ? "max-w-none" : "max-w-[52rem]",
         )}
@@ -428,8 +435,8 @@ export function PageTitleBlock({
               type="button"
               disabled={!editable}
               className={cn(
-                "relative z-[1] -ml-1 rounded-lg p-1 text-7xl leading-none hover:bg-accent disabled:hover:bg-transparent",
-                style ? "-mt-12" : "mt-16",
+                "relative z-[1] -ml-1 rounded-lg p-1 text-6xl leading-none hover:bg-accent disabled:hover:bg-transparent sm:text-7xl",
+                style ? "-mt-10 sm:-mt-12" : "mt-16 max-sm:mt-5",
               )}
             >
               {page.icon}
@@ -439,8 +446,9 @@ export function PageTitleBlock({
         {editable && (
           <div
             className={cn(
-              "flex h-8 gap-1 pt-2 opacity-0 transition-opacity group-hover/title:opacity-100",
-              !page.icon && !style && "mt-16",
+              // No hover on a touch screen, so the buttons are simply there.
+              "flex h-8 gap-1 pt-2 opacity-0 transition-opacity group-hover/title:opacity-100 pointer-coarse:-ml-2 pointer-coarse:opacity-100",
+              !page.icon && !style && "mt-16 max-sm:mt-3",
             )}
           >
             {!page.icon && (
@@ -462,7 +470,7 @@ export function PageTitleBlock({
             )}
           </div>
         )}
-        {!editable && !page.icon && <div className={cn(!style && "mt-16", "h-8")} />}
+        {!editable && !page.icon && <div className={cn(!style && "mt-16 max-sm:mt-3", "h-8")} />}
         <PageBadges page={page} />
         <TitleInput
           page={page}
@@ -556,7 +564,7 @@ function TitleInput({
           onEnter?.();
         }
       }}
-      className="mt-2 mb-2 block w-full resize-none overflow-hidden bg-transparent text-[2rem] leading-tight font-semibold tracking-tight outline-none placeholder:text-muted-foreground/45"
+      className="mt-2 mb-2 block w-full resize-none overflow-hidden bg-transparent text-[1.75rem] leading-tight font-semibold tracking-tight outline-none placeholder:text-muted-foreground/45 sm:text-[2rem]"
     />
   );
 }

@@ -21,7 +21,8 @@ export const authClient = createAuthClient({
   },
 });
 
-export const WEB_URL = window.location.origin;
+/** Where links in emails (verify, reset password) lead: the website, also when sent from the app. */
+export { WEB_URL } from "@/lib/platform";
 
 export type SessionUser = {
   id: string;

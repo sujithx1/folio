@@ -18,7 +18,8 @@ export function AuthLayout({
   footer?: ReactNode;
 }) {
   return (
-    <main className="flex min-h-svh items-center justify-center bg-sidebar px-4 py-10 sm:px-8">
+    // Phones: no card, the form sits straight on the page under the logo, with thumb-sized fields.
+    <main className="flex min-h-svh items-center justify-center bg-sidebar px-4 py-10 max-md:items-stretch max-md:px-6 max-md:pt-[calc(env(safe-area-inset-top)+2.5rem)] max-md:pb-[max(env(safe-area-inset-bottom),1.5rem)] sm:px-8">
       <div className="grid w-full max-w-[56rem] md:grid-cols-[1fr_1.1fr] md:rounded-2xl md:border md:border-sidebar-border md:p-1.5 md:shadow-[0_1px_3px_oklch(0.3_0.02_70/0.06)]">
         <aside className="hidden flex-col gap-10 p-8 md:flex">
           <Logo className="text-lg" />
@@ -33,23 +34,30 @@ export function AuthLayout({
           <MiniPreview />
         </aside>
 
-        <section className="flex flex-col rounded-xl border border-sidebar-border bg-background p-7 shadow-[0_1px_3px_oklch(0.3_0.02_70/0.06)] sm:p-10 md:shadow-none">
-          <Logo className="mb-8 text-lg md:hidden" />
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-          {subtitle && <p className="mt-1.5 text-[14px] text-muted-foreground">{subtitle}</p>}
+        <section className="flex flex-col rounded-xl border border-sidebar-border bg-background p-7 shadow-[0_1px_3px_oklch(0.3_0.02_70/0.06)] max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:shadow-none sm:p-10 md:shadow-none">
+          <Logo className="mb-10 text-xl md:hidden [&_svg]:size-8" />
+          <h1 className="text-2xl font-semibold tracking-tight max-md:text-[1.75rem]">{title}</h1>
+          {subtitle && (
+            <p className="mt-1.5 text-[14px] text-muted-foreground max-md:text-[16px]">{subtitle}</p>
+          )}
           <div
             className={[
               "mt-7",
               "[&_[data-slot=label]]:text-[13px] [&_[data-slot=label]]:text-foreground/80",
               "[&_[data-slot=input]]:h-10 [&_[data-slot=input]]:bg-background [&_[data-slot=input]]:px-3",
               "[&_[data-slot=button]]:h-10 [&_[data-slot=button]]:text-[14px]",
+              "max-md:[&_[data-slot=label]]:text-[14px]",
+              "max-md:[&_[data-slot=input]]:h-[52px] max-md:[&_[data-slot=input]]:rounded-2xl max-md:[&_[data-slot=input]]:bg-card max-md:[&_[data-slot=input]]:px-4 max-md:[&_[data-slot=input]]:text-[17px]",
+              "max-md:[&_[data-slot=button]]:h-[52px] max-md:[&_[data-slot=button]]:rounded-2xl max-md:[&_[data-slot=button]]:text-[16px] max-md:[&_[data-slot=button]]:font-semibold",
             ].join(" ")}
           >
             {children}
           </div>
           {footer && (
             <div className="mt-auto pt-8">
-              <div className="border-t pt-5 text-[14px] text-muted-foreground">{footer}</div>
+              <div className="border-t pt-5 text-[14px] text-muted-foreground max-md:border-0 max-md:text-center max-md:text-[15px]">
+                {footer}
+              </div>
             </div>
           )}
         </section>

@@ -113,10 +113,13 @@ export function CommentsPanel({
   page,
   user,
   onClose,
+  sheet,
 }: {
   page: Page;
   user: SessionUser;
   onClose: () => void;
+  /** Shown in a sheet from the bottom (phones): fills it, and closes when you jump to a block. */
+  sheet?: boolean;
 }) {
   const qc = useQueryClient();
   const threads = useThreads(page.id);
@@ -177,6 +180,7 @@ export function CommentsPanel({
     if (!blockId) return;
     const el = document.querySelector(`[data-id="${CSS.escape(blockId)}"]`);
     if (!el) return toast.info("That text was removed from the page.");
+    if (sheet) onClose();
     el.scrollIntoView({ behavior: "smooth", block: "center" });
     el.classList.add("folio-flash");
     setTimeout(() => el.classList.remove("folio-flash"), 1600);
@@ -186,7 +190,13 @@ export function CommentsPanel({
   const resolvedCount = threads.data?.filter((t) => t.resolvedAt).length ?? 0;
 
   return (
-    <aside className="flex h-full w-80 shrink-0 flex-col border-l bg-background" aria-label="Comments">
+    <aside
+      className={cn(
+        "flex shrink-0 flex-col",
+        sheet ? "min-h-0 w-full flex-1" : "h-full w-80 border-l bg-background",
+      )}
+      aria-label="Comments"
+    >
       <div className="flex h-11 items-center gap-2 border-b px-3">
         <span className="flex-1 text-sm font-medium">Comments</span>
         {resolvedCount > 0 && (
@@ -281,7 +291,7 @@ export function CommentsPanel({
                     {(c.author.id === user.id || page.access === "full") && (
                       <DropdownMenu>
                         <DropdownMenuTrigger
-                          className="grid size-6 place-items-center rounded opacity-0 hover:bg-accent group-hover/c:opacity-100"
+                          className="grid size-6 place-items-center rounded opacity-0 hover:bg-accent group-hover/c:opacity-100 pointer-coarse:opacity-100"
                           aria-label="Comment options"
                         >
                           <MoreHorizontal className="size-3.5" />

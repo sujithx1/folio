@@ -1,4 +1,5 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from "react";
+import { setSystemBars } from "@/lib/platform";
 
 export type Theme = "light" | "dark" | "system";
 type Ctx = { theme: Theme; resolvedTheme: "light" | "dark"; setTheme: (t: Theme) => void };
@@ -23,6 +24,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       setResolved(r);
       document.documentElement.classList.toggle("dark", r === "dark");
       document.documentElement.style.colorScheme = r;
+      setSystemBars(r);
     };
     apply();
     const m = media();

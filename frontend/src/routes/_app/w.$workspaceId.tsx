@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, Outlet, redirect, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { ChevronsRight } from "lucide-react";
 import { useEffect } from "react";
 import { ApiError } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { RowPeek } from "@/features/database/row-peek";
+import { MobileSearch } from "@/features/mobile/mobile-search";
 import { ImportItem, TemplatesItem } from "@/features/pages/import-templates";
 import { PageTree } from "@/features/pages/page-tree";
 import { TrashPopover } from "@/features/pages/trash-popover";
@@ -15,6 +16,7 @@ import { lastWorkspace, workspaceQuery } from "@/features/workspace/queries";
 import { SettingsDialog } from "@/features/workspace/settings-dialog";
 import { sessionQuery } from "@/lib/auth-client";
 import { ensureCached, notSavedOffline } from "@/lib/offline-cache";
+import { useIsPhone } from "@/lib/platform";
 import { cn } from "@/lib/utils";
 import { useUi } from "@/stores/ui";
 
@@ -42,15 +44,8 @@ function WorkspaceLayout() {
   const workspace = useQuery({ ...workspaceQuery(workspaceId), initialData: ctx.workspace }).data;
   const user = useQuery({ ...sessionQuery }).data?.user ?? ctx.user;
   const { sidebarOpen, toggleSidebar } = useUi();
+  const phone = useIsPhone();
   useWorkspaceEvents(workspaceId);
-
-  // On phones the sidebar covers the page, so close it after opening a page.
-  const path = useRouterState({ select: (s) => s.location.pathname });
-  // biome-ignore lint/correctness/useExhaustiveDependencies: path is the trigger.
-  useEffect(() => {
-    if (window.matchMedia("(max-width: 767px)").matches && useUi.getState().sidebarOpen)
-      useUi.getState().toggleSidebar();
-  }, [path]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -62,6 +57,19 @@ function WorkspaceLayout() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [toggleSidebar]);
+
+  // Phones get one screen at a time: the home screen or a page, each filling the display.
+  if (phone)
+    return (
+      <div className="h-svh overflow-hidden bg-background">
+        <main className="relative h-full overflow-x-hidden overflow-y-auto overscroll-y-contain">
+          <Outlet />
+        </main>
+        <SettingsDialog workspace={workspace} user={user} />
+        <RowPeek user={user} />
+        <MobileSearch workspaceId={workspace.id} canCreateShared={workspace.role !== "guest"} />
+      </div>
+    );
 
   return (
     // The sidebar sits on the warm frame; the page is a white card inset beside it.

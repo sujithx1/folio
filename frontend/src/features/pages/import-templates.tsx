@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { FileText, LayoutTemplate, Sheet, Upload } from "lucide-react";
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { toast } from "sonner";
 import { api, unwrap } from "@/api/client";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,14 @@ import { PageIcon } from "./page-tree";
 import { pageKeys } from "./queries";
 
 /** Import a Markdown file as a page, or a CSV file as a database. Files are read in the browser. */
-export function ImportItem({ workspaceId, privateOnly }: { workspaceId: string; privateOnly: boolean }) {
+type ItemProps = {
+  workspaceId: string;
+  privateOnly: boolean;
+  /** Draws the button that opens the dialog, in place of the sidebar row (the phone home screen). */
+  trigger?: (open: () => void) => ReactNode;
+};
+
+export function ImportItem({ workspaceId, privateOnly, trigger }: ItemProps) {
   const [open, setOpen] = useState(false);
   const mdRef = useRef<HTMLInputElement>(null);
   const csvRef = useRef<HTMLInputElement>(null);
@@ -71,7 +78,11 @@ export function ImportItem({ workspaceId, privateOnly }: { workspaceId: string; 
 
   return (
     <>
-      <SidebarItem icon={Upload} label="Import" onClick={() => setOpen(true)} />
+      {trigger ? (
+        trigger(() => setOpen(true))
+      ) : (
+        <SidebarItem icon={Upload} label="Import" onClick={() => setOpen(true)} />
+      )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogTitle>Import</DialogTitle>
@@ -127,7 +138,7 @@ export function ImportItem({ workspaceId, privateOnly }: { workspaceId: string; 
 }
 
 /** Pages marked as templates; picking one creates a fresh copy. */
-export function TemplatesItem({ workspaceId, privateOnly }: { workspaceId: string; privateOnly: boolean }) {
+export function TemplatesItem({ workspaceId, privateOnly, trigger }: ItemProps) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -154,7 +165,11 @@ export function TemplatesItem({ workspaceId, privateOnly }: { workspaceId: strin
   });
   return (
     <>
-      <SidebarItem icon={LayoutTemplate} label="Templates" onClick={() => setOpen(true)} />
+      {trigger ? (
+        trigger(() => setOpen(true))
+      ) : (
+        <SidebarItem icon={LayoutTemplate} label="Templates" onClick={() => setOpen(true)} />
+      )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogTitle>New page from a template</DialogTitle>

@@ -128,7 +128,7 @@ export function TableView({ db, view, rows, ctx, onOpen, onNew }: ViewProps) {
                 checked={allSelected}
                 onCheckedChange={(c) => setSelected(c ? new Set(rows.map((r) => r.id)) : new Set())}
                 aria-label="Select all rows"
-                className={cn(!allSelected && "opacity-0 hover:opacity-100")}
+                className={cn(!allSelected && "opacity-0 hover:opacity-100 pointer-coarse:opacity-100")}
               />
             </div>
             {props.map((p) => (
@@ -185,7 +185,9 @@ export function TableView({ db, view, rows, ctx, onOpen, onNew }: ViewProps) {
                         })
                       }
                       aria-label="Select row"
-                      className={cn(!isSel && "opacity-0 group-hover/row:opacity-100")}
+                      className={cn(
+                        !isSel && "opacity-0 group-hover/row:opacity-100 pointer-coarse:opacity-100",
+                      )}
                     />
                   </div>
                   {props.map((p) => (

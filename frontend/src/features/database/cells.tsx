@@ -688,7 +688,7 @@ export function OpenButton({ onClick, children }: { onClick: () => void; childre
         e.stopPropagation();
         onClick();
       }}
-      className="flex shrink-0 items-center gap-1 rounded border bg-background px-1.5 py-0.5 text-xs text-muted-foreground opacity-0 shadow-sm group-hover/row:opacity-100 hover:bg-accent"
+      className="flex shrink-0 items-center gap-1 rounded border bg-background px-1.5 py-0.5 text-xs text-muted-foreground opacity-0 shadow-sm group-hover/row:opacity-100 hover:bg-accent pointer-coarse:opacity-100"
     >
       <ExternalLink className="size-3" /> {children ?? "Open"}
     </button>

@@ -20,7 +20,7 @@ import { timeAgo } from "@/lib/time";
 import { useRecent } from "@/stores/recent";
 import { useUi } from "@/stores/ui";
 
-function useDebounced<T>(value: T, ms: number) {
+export function useDebounced<T>(value: T, ms: number) {
   const [v, setV] = useState(value);
   useEffect(() => {
     const t = setTimeout(() => setV(value), ms);
@@ -30,7 +30,7 @@ function useDebounced<T>(value: T, ms: number) {
 }
 
 /** Shows search matches with the matching words in bold. The server marks them with << >>. */
-function Snippet({ text }: { text: string }) {
+export function Snippet({ text }: { text: string }) {
   if (!text) return null;
   const parts = text.replace(/\s+/g, " ").split(/(<<.*?>>)/g);
   return (

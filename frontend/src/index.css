@@ -136,6 +136,119 @@
     scrollbar-color: color-mix(in oklab, var(--foreground) 18%, transparent) transparent;
   }
 }
+/*
+ * Phones and the mobile app.
+ * Touch screens: no grey flash on tap (pressed states are drawn by the app instead).
+ * The app (html.native): the page itself never scrolls or bounces, only the lists inside it, and
+ * text can be selected where you write or read (fields, the editor), not on buttons and labels.
+ */
+@media (pointer: coarse) {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+html.native {
+  -webkit-text-size-adjust: 100%;
+}
+/* No link preview when you hold a row or a button; the app has its own press-and-hold menus. */
+html.native :is(a, button, img) {
+  -webkit-touch-callout: none;
+}
+html.native,
+html.native body {
+  overscroll-behavior: none;
+}
+html.native body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+html.native :is(input, textarea, [contenteditable="true"], .bn-editor) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/*
+ * Phones: screens slide like an iOS navigation stack. The router names the direction of each
+ * navigation (lib/screen-transition.ts); anything it doesn't name changes at once, with no fade.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html:active-view-transition-type(forward)::view-transition-old(root) {
+  animation: folio-screen-recede 0.42s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+html:active-view-transition-type(forward)::view-transition-new(root) {
+  animation: folio-screen-enter 0.42s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+html:active-view-transition-type(back)::view-transition-old(root) {
+  z-index: 1;
+  animation: folio-screen-leave 0.38s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+html:active-view-transition-type(back)::view-transition-new(root) {
+  animation: folio-screen-return 0.38s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+@keyframes folio-screen-enter {
+  from {
+    transform: translateX(100%);
+    box-shadow: -12px 0 40px oklch(0.2 0.02 70 / 0.12);
+  }
+}
+@keyframes folio-screen-recede {
+  to {
+    transform: translateX(-28%);
+    filter: brightness(0.94);
+  }
+}
+@keyframes folio-screen-leave {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes folio-screen-return {
+  from {
+    transform: translateX(-28%);
+    filter: brightness(0.94);
+  }
+}
+
+/* The "/" block menu on a phone: it fits between the status bar and the keyboard, and leaves out
+   keyboard shortcuts nobody can press. */
+@media (max-width: 767px) {
+  .bn-suggestion-menu {
+    max-height: min(44svh, 320px) !important;
+  }
+}
+@media (pointer: coarse) {
+  .bn-suggestion-menu [data-position="right"] {
+    display: none;
+  }
+}
+/* The formatting bar above the phone keyboard: edge to edge, flush with the keys, finger-sized
+   buttons, and it scrolls sideways without showing a scrollbar. */
+.bn-mobile-formatting-toolbar .bn-toolbar {
+  width: 100%;
+  max-width: none;
+  gap: 2px;
+  padding: 5px 8px;
+  border-width: 1px 0 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: color-mix(in oklab, var(--background) 92%, transparent);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  scrollbar-width: none;
+}
+.bn-mobile-formatting-toolbar .bn-toolbar::-webkit-scrollbar {
+  display: none;
+}
+.bn-mobile-formatting-toolbar .bn-toolbar button {
+  min-width: 40px;
+  height: 38px;
+  flex-shrink: 0;
+}
+
 /* BlockNote's shadcn theme uses Tailwind classes from its package. */
 @source "../node_modules/@blocknote/shadcn";
 
