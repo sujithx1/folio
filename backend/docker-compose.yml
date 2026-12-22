@@ -1,25 +1,34 @@
-name: folio
+# Folio API. Postgres (with pgvector) is the one already running on the server; settings come from .env.
+#   ./deploy.sh   (or: docker compose up -d --build)   →  http://localhost:4100/health
+name: folio-api
 
 services:
-  postgres:
-    image: pgvector/pgvector:pg18
-    container_name: folio-postgres
-    restart: unless-stopped
+  api:
+    build: .
+    image: folio-api
+    container_name: folio-api
+    env_file: .env
     environment:
-      POSTGRES_USER: folio
-      POSTGRES_PASSWORD: folio
-      POSTGRES_DB: folio
-    ports:
-      - "127.0.0.1:5480:5432"
+      NODE_ENV: production
+    # The container shares the server's network: localhost / 127.0.0.1 in .env is the server itself, so its
+    # Postgres is reached exactly as from the server. The API listens on PORT from .env (default 4100) directly;
+    # there is no port mapping. Linux servers; on a Mac, Docker Desktop needs host networking turned on.
+    network_mode: host
     volumes:
-      - folio-pg:/var/lib/postgresql
+      # The embedding model used for search by meaning, kept between deploys.
+      - models:/app/.cache
+    # Healthy once migrations have run, the server answers and it can reach the database.
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U folio -d folio"]
-      interval: 3s
-      timeout: 3s
-      retries: 20
+      test:
+        - CMD
+        - bun
+        - -e
+        - "fetch('http://127.0.0.1:${PORT:-4100}/health').then(r => r.json()).then(b => process.exit(b.db === 'ok' ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 6
+    restart: unless-stopped
 
 volumes:
-  folio-pg:
-    # Keeps the database created before the folder was renamed from folio-api.
-    name: folio-api_folio-pg
+  models:
