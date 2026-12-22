@@ -10,6 +10,7 @@ import { useTheme } from "@/components/theme";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { schema } from "@/features/editor/blocks";
+import { syntaxHighlighting } from "@/features/editor/highlighter";
 import { FRAGMENT } from "@/features/editor/use-collab-doc";
 import { cn } from "@/lib/utils";
 import type { Page } from "./queries";
@@ -32,6 +33,7 @@ function Preview({ content }: { content: string }) {
           fragment: doc.getXmlFragment(FRAGMENT),
           user: { name: "Preview", color: "#999999" },
         }),
+        syntaxHighlighting(),
       ],
     },
     [doc],

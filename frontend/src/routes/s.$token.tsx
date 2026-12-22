@@ -12,6 +12,7 @@ import { Logo } from "@/components/logo";
 import { coverStyle } from "@/components/pickers/cover-picker";
 import { useTheme } from "@/components/theme";
 import { schema } from "@/features/editor/blocks";
+import { syntaxHighlighting } from "@/features/editor/highlighter";
 import { FRAGMENT } from "@/features/editor/use-collab-doc";
 import { PageIcon } from "@/features/pages/page-tree";
 import { PublicShare } from "@/features/sharing/public-context";
@@ -42,6 +43,7 @@ function ReadOnlyDoc({ content }: { content: string }) {
           fragment: doc.getXmlFragment(FRAGMENT),
           user: { name: "Reader", color: "#999999" },
         }),
+        syntaxHighlighting(),
       ],
     },
     [doc],
