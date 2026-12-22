@@ -13,10 +13,10 @@ import {
   workspaceMembers,
   workspaces,
 } from "../db/schema";
-import { env } from "../env";
 import { badRequest, forbidden, notFound } from "../lib/errors";
 import { actionEmail, sendMail } from "../lib/mail";
 import { iso } from "../lib/openapi";
+import { webUrl } from "../lib/origins";
 import { type Level, requirePage, resolveAccess } from "../lib/permissions";
 import type { SessionUser } from "../lib/types";
 import { emit } from "./events";
@@ -103,7 +103,7 @@ export async function getSharing(userId: string, pageId: string) {
       email: i.email,
       level: (i.level ?? "view") as Level,
     })),
-    link: link ? { enabled: link.enabled, url: `${env.WEB_URL}/s/${link.token}` } : null,
+    link: link ? { enabled: link.enabled, url: `${webUrl()}/s/${link.token}` } : null,
     titles: Object.fromEntries(inheritedTitles.map((t) => [t.id, t.title])),
     typeIsDatabase: page?.type === "database",
   };
@@ -125,7 +125,7 @@ export async function shareWithEmail(actor: SessionUser, pageId: string, email: 
     .select({ name: workspaces.name })
     .from(workspaces)
     .where(eq(workspaces.id, access.workspaceId));
-  const pageUrl = `${env.WEB_URL}/w/${access.workspaceId}/p/${pageId}`;
+  const pageUrl = `${webUrl()}/w/${access.workspaceId}/p/${pageId}`;
 
   if (existing) {
     if (existing.id === actor.id) throw badRequest("You already have access");
@@ -178,7 +178,7 @@ export async function shareWithEmail(actor: SessionUser, pageId: string, email: 
       heading: `${actor.name} shared a page with you`,
       body: `Create a free Folio account with this email to open "${page?.title || "Untitled"}".`,
       action: "Open invite",
-      url: `${env.WEB_URL}/invite/${token}`,
+      url: `${webUrl()}/invite/${token}`,
     }),
   });
   return { status: "invited" as const };

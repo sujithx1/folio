@@ -8,7 +8,8 @@
 #   ./deploy.sh stop      stop and remove the container (the image and model cache stay)
 #
 # Settings come from an env file, .env.production by default (copy .env.example to start).
-# Needs DATABASE_URL, WEB_URL, API_URL and BETTER_AUTH_SECRET; see .env.example for the rest.
+# Needs DATABASE_URL, API_URL and BETTER_AUTH_SECRET; see .env.example for the rest.
+# WEB_URL is optional: left empty, any website may call the API (CORS "*").
 # PORT in the env file is the port the API listens on, inside and outside the container (default 4100).
 # Postgres on this same machine is reachable from the container as host.docker.internal.
 #
@@ -37,7 +38,7 @@ check_docker() {
 check_env() {
   [ -f "$ENV_FILE" ] || die "No $ENV_FILE. Copy .env.example to $ENV_FILE and fill it in."
   local key
-  for key in DATABASE_URL WEB_URL API_URL BETTER_AUTH_SECRET; do
+  for key in DATABASE_URL API_URL BETTER_AUTH_SECRET; do
     grep -qE "^${key}=.+" "$ENV_FILE" || die "Set $key in $ENV_FILE."
   done
   # The port the API listens on comes from the env file, like the rest of its settings.

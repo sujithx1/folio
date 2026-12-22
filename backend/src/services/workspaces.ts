@@ -2,11 +2,11 @@ import { randomBytes } from "node:crypto";
 import { and, asc, eq, gt, isNull, sql } from "drizzle-orm";
 import { db } from "../db/client";
 import { invitations, pages, user, workspaceMembers, workspaces } from "../db/schema";
-import { env } from "../env";
 import { type Role, requireRole } from "../lib/access";
 import { badRequest, conflict, forbidden, notFound } from "../lib/errors";
 import { actionEmail, sendMail } from "../lib/mail";
 import { iso } from "../lib/openapi";
+import { webUrl } from "../lib/origins";
 import type { SessionUser } from "../lib/types";
 import { createWelcomePages } from "./pages";
 import { createWelcomeContent } from "./welcome";
@@ -189,7 +189,7 @@ export async function createInvitation(
     .select({ name: workspaces.name })
     .from(workspaces)
     .where(eq(workspaces.id, workspaceId));
-  const url = `${env.WEB_URL}/invite/${token}`;
+  const url = `${webUrl()}/invite/${token}`;
   await sendMail({
     to: email,
     subject: `${inviter.name} invited you to ${ws.name} on Folio`,
