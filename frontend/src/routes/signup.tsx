@@ -74,7 +74,7 @@ function Signup() {
           <Link
             to="/login"
             search={{ redirect: to }}
-            className="font-medium text-foreground underline-offset-4 hover:underline"
+            className="font-medium text-primary underline-offset-4 hover:underline"
           >
             Sign in
           </Link>
