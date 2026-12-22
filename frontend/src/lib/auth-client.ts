@@ -2,9 +2,10 @@ import { queryOptions } from "@tanstack/react-query";
 import { createAuthClient } from "better-auth/react";
 import { API_URL } from "@/api/client";
 
+// The full auth address. Better Auth ignores basePath when the base URL has a path of its own
+// (an API under a sub-path, e.g. https://example.com/folio), so the path is spelled out here.
 export const authClient = createAuthClient({
-  baseURL: API_URL || window.location.origin,
-  basePath: "/api/auth",
+  baseURL: `${API_URL || window.location.origin}/api/auth`,
 });
 
 export const WEB_URL = window.location.origin;
