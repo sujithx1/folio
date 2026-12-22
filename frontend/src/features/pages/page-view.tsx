@@ -386,7 +386,7 @@ export function PageTitleBlock({
   return (
     <>
       {style && (
-        <div className="group/cover relative h-[30vh] max-h-72 min-h-36 w-full" style={style}>
+        <div className="folio-cover group/cover relative h-[30vh] max-h-72 min-h-36 w-full" style={style}>
           {editable && (
             <div className="absolute right-4 bottom-3 flex gap-1 opacity-0 transition-opacity group-hover/cover:opacity-100">
               <CoverPicker onChange={(cover) => update.mutate({ cover })}>

@@ -86,36 +86,37 @@
 }
 
 .dark {
-  --background: oklch(0.205 0.006 70);
-  --foreground: oklch(0.94 0.006 80);
-  --card: oklch(0.225 0.006 70);
-  --card-foreground: oklch(0.94 0.006 80);
-  --popover: oklch(0.235 0.007 70);
-  --popover-foreground: oklch(0.94 0.006 80);
+  /* Near-neutral warm greys: the frame is darkest, the page card a step lighter, surfaces above it. */
+  --background: oklch(0.205 0.004 75);
+  --foreground: oklch(0.95 0.004 80);
+  --card: oklch(0.225 0.004 75);
+  --card-foreground: oklch(0.95 0.004 80);
+  --popover: oklch(0.235 0.004 75);
+  --popover-foreground: oklch(0.95 0.004 80);
   --primary: oklch(0.76 0.11 165);
   --primary-foreground: oklch(0.2 0.03 165);
-  --secondary: oklch(0.27 0.007 70);
-  --secondary-foreground: oklch(0.94 0.006 80);
-  --muted: oklch(0.26 0.007 70);
-  --muted-foreground: oklch(0.68 0.01 75);
-  --accent: oklch(0.265 0.007 70);
-  --accent-foreground: oklch(0.94 0.006 80);
+  --secondary: oklch(0.265 0.004 75);
+  --secondary-foreground: oklch(0.95 0.004 80);
+  --muted: oklch(0.255 0.004 75);
+  --muted-foreground: oklch(0.7 0.008 80);
+  --accent: oklch(0.26 0.004 75);
+  --accent-foreground: oklch(0.95 0.004 80);
   --destructive: oklch(0.7 0.18 25);
-  --border: oklch(1 0.01 80 / 9%);
-  --input: oklch(1 0.01 80 / 14%);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 14%);
   --ring: oklch(0.6 0.09 165);
   --chart-1: oklch(0.72 0.11 165);
   --chart-2: oklch(0.78 0.13 75);
   --chart-3: oklch(0.7 0.12 250);
   --chart-4: oklch(0.72 0.14 30);
   --chart-5: oklch(0.68 0.1 300);
-  --sidebar: oklch(0.165 0.005 70);
-  --sidebar-foreground: oklch(0.86 0.008 80);
+  --sidebar: oklch(0.16 0.003 75);
+  --sidebar-foreground: oklch(0.87 0.005 80);
   --sidebar-primary: oklch(0.76 0.11 165);
   --sidebar-primary-foreground: oklch(0.2 0.03 165);
-  --sidebar-accent: oklch(0.245 0.007 70);
-  --sidebar-accent-foreground: oklch(0.96 0.006 80);
-  --sidebar-border: oklch(1 0.01 80 / 8%);
+  --sidebar-accent: oklch(0.245 0.004 75);
+  --sidebar-accent-foreground: oklch(0.96 0.004 80);
+  --sidebar-border: oklch(1 0 0 / 8%);
   --sidebar-ring: oklch(0.6 0.09 165);
 }
 
@@ -143,9 +144,50 @@
   padding-inline: 54px;
   font-size: 16px;
 }
+/* Editor text and links follow Folio's theme instead of BlockNote's fixed greys and browser blues. */
+.folio-editor .bn-editor {
+  --editor-text: oklch(0.29 0.012 65);
+  --link: oklch(0.47 0.09 165);
+  --code-bg: oklch(0.977 0.006 80);
+  --code-head: oklch(0.958 0.008 80);
+  --code-fg: oklch(0.27 0.015 65);
+  --code-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23948b7e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  color: var(--editor-text);
+}
+.dark .folio-editor .bn-editor {
+  --editor-text: oklch(0.88 0.005 80);
+  --link: oklch(0.8 0.1 165);
+  /* A step above the page, so code reads as a raised card. */
+  --code-bg: oklch(0.235 0.004 75);
+  --code-head: oklch(0.26 0.004 75);
+  --code-fg: oklch(0.9 0.005 80);
+}
+.folio-editor .bn-editor a {
+  color: var(--link);
+  text-decoration-color: color-mix(in oklab, var(--link) 45%, transparent);
+  text-underline-offset: 3px;
+}
+/* Links to pages in Folio (sub-pages, page mentions, inline databases) read as page names. */
+.folio-editor .bn-editor a[href^="/"] {
+  color: var(--foreground);
+  text-decoration-color: color-mix(in oklab, var(--foreground) 25%, transparent);
+}
+.folio-editor .bn-editor [data-content-type="divider"] hr {
+  border: none;
+  border-top: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
+}
+.folio-editor .bn-editor table :is(td, th) {
+  border-color: color-mix(in oklab, var(--foreground) 14%, transparent);
+}
+.folio-editor .bn-editor table th {
+  background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  font-weight: 600;
+}
+
 /* BlockNote sizes a heading's block with --level; the h1-h3 inside must not scale it again. */
 .folio-editor .bn-editor [data-content-type="heading"] {
   --level: 1.875em;
+  color: var(--foreground);
   padding-top: 14px;
 }
 .folio-editor .bn-editor [data-content-type="heading"][data-level="2"] {
@@ -158,6 +200,72 @@
   font-size: 1em;
   font-weight: 600;
   letter-spacing: -0.01em;
+}
+
+/*
+ * Code blocks: a card with a header bar. The language picker (BlockNote's own <select>)
+ * sits in the header and is always visible, instead of fading in on hover.
+ */
+.folio-editor .bn-editor .bn-block-content[data-content-type="codeBlock"] {
+  margin-block: 6px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--code-bg);
+  color: var(--code-fg);
+}
+.folio-editor .bn-editor .bn-block-content[data-content-type="codeBlock"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 38px;
+  margin: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--code-head);
+  pointer-events: none;
+}
+.folio-editor .bn-editor .bn-block-content[data-content-type="codeBlock"] > pre {
+  --bn-suggestion-surface: var(--code-bg);
+  padding: 52px 20px 18px;
+  font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+.folio-editor .bn-editor .bn-block-content[data-content-type="codeBlock"] > div > select {
+  top: 0;
+  left: 0;
+  height: 38px;
+  padding: 0 30px 0 16px;
+  border-radius: 12px 0 0 0;
+  background: var(--code-chevron) no-repeat right 10px center / 13px;
+  color: var(--muted-foreground);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  opacity: 1;
+  transition: color 0.15s;
+}
+.folio-editor .bn-editor .bn-block-content[data-content-type="codeBlock"] > div > select:hover {
+  color: var(--foreground);
+  opacity: 1;
+}
+.folio-editor .bn-editor .bn-block-content[data-content-type="codeBlock"] > div > select:focus-visible {
+  color: var(--foreground);
+  opacity: 1;
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+.folio-editor .bn-editor .bn-block-content[data-content-type="codeBlock"] > div > select > option {
+  background: var(--popover);
+  color: var(--popover-foreground);
+}
+
+/* Page covers: a soft shade in dark mode, drawn under the cover's buttons. */
+.dark .folio-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, oklch(0.12 0.004 75 / 0.3), oklch(0.12 0.004 75 / 0.5));
+  pointer-events: none;
 }
 
 /* A comment's block flashes when you jump to it. */
