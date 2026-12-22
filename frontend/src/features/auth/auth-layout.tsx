@@ -1,6 +1,11 @@
+import { FileText, Users } from "lucide-react";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/logo";
 
+/**
+ * Sign-in, sign-up and password screens: the same framed window as the app.
+ * A warm side panel tells you what Folio is; the white card holds the form.
+ */
 export function AuthLayout({
   title,
   subtitle,
@@ -13,15 +18,91 @@ export function AuthLayout({
   footer?: ReactNode;
 }) {
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center bg-muted/30 px-4 py-12">
-      <Logo className="mb-8 text-xl" />
-      <div className="w-full max-w-sm rounded-xl border bg-background p-6 shadow-sm">
-        <h1 className="text-lg font-semibold">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
-        <div className="mt-6">{children}</div>
+    <main className="flex min-h-svh items-center justify-center bg-sidebar px-4 py-10 sm:px-8">
+      <div className="grid w-full max-w-[56rem] md:grid-cols-[1fr_1.1fr] md:rounded-2xl md:border md:border-sidebar-border md:p-1.5 md:shadow-[0_1px_3px_oklch(0.3_0.02_70/0.06)]">
+        <aside className="hidden flex-col gap-10 p-8 md:flex">
+          <Logo className="text-lg" />
+          <div>
+            <h2 className="text-[1.65rem] leading-tight font-semibold tracking-tight text-sidebar-accent-foreground">
+              Notes, docs and databases in one quiet place.
+            </h2>
+            <p className="mt-3 max-w-xs text-[14px] leading-relaxed text-muted-foreground">
+              Write together in real time, plan work in tables and boards, and find anything by what it means.
+            </p>
+          </div>
+          <MiniPreview />
+        </aside>
+
+        <section className="flex flex-col rounded-xl border border-sidebar-border bg-background p-7 shadow-[0_1px_3px_oklch(0.3_0.02_70/0.06)] sm:p-10 md:shadow-none">
+          <Logo className="mb-8 text-lg md:hidden" />
+          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          {subtitle && <p className="mt-1.5 text-[14px] text-muted-foreground">{subtitle}</p>}
+          <div
+            className={[
+              "mt-7",
+              "[&_[data-slot=label]]:text-[13px] [&_[data-slot=label]]:text-foreground/80",
+              "[&_[data-slot=input]]:h-10 [&_[data-slot=input]]:bg-background [&_[data-slot=input]]:px-3",
+              "[&_[data-slot=button]]:h-10 [&_[data-slot=button]]:text-[14px]",
+            ].join(" ")}
+          >
+            {children}
+          </div>
+          {footer && (
+            <div className="mt-auto pt-8">
+              <div className="border-t pt-5 text-[14px] text-muted-foreground">{footer}</div>
+            </div>
+          )}
+        </section>
       </div>
-      {footer && <div className="mt-6 text-sm text-muted-foreground">{footer}</div>}
     </main>
+  );
+}
+
+/** A small, decorative picture of the app: sidebar on the frame, a page card beside it. */
+function MiniPreview() {
+  const rows = [
+    { icon: "👋", label: "Getting started" },
+    { icon: "🚀", label: "Projects", active: true },
+    { icon: null, label: "Roadmap", child: true },
+    { icon: "✅", label: "Tasks" },
+  ];
+  return (
+    <div
+      aria-hidden="true"
+      className="mt-auto grid grid-cols-[7.5rem_1fr] gap-1.5 rounded-xl border border-sidebar-border bg-sidebar p-1.5 select-none"
+    >
+      <div className="space-y-px py-1.5 text-[11px] text-sidebar-foreground">
+        <p className="px-2 pb-1 text-[10px] text-muted-foreground">Workspace</p>
+        {rows.map((r) => (
+          <div
+            key={r.label}
+            className={[
+              "flex h-6 items-center gap-1.5 rounded-md px-2",
+              r.child ? "pl-5" : "",
+              r.active ? "bg-sidebar-accent text-sidebar-accent-foreground" : "",
+            ].join(" ")}
+          >
+            {r.icon ? (
+              <span className="text-[11px] leading-none">{r.icon}</span>
+            ) : (
+              <FileText className="size-3 text-sidebar-foreground/60" />
+            )}
+            <span className="truncate">{r.label}</span>
+          </div>
+        ))}
+      </div>
+      <div className="rounded-lg border border-sidebar-border bg-background p-3.5">
+        <span className="inline-flex h-5 items-center gap-1 rounded-full bg-emerald-500/12 px-2 text-[10px] font-medium text-emerald-700 dark:text-emerald-300">
+          <Users className="size-2.5" strokeWidth={2.25} /> Workspace
+        </span>
+        <p className="mt-2 text-[15px] font-semibold tracking-tight">Projects</p>
+        <div className="mt-2.5 space-y-1.5">
+          <div className="h-1.5 w-11/12 rounded-full bg-muted" />
+          <div className="h-1.5 w-4/5 rounded-full bg-muted" />
+          <div className="h-1.5 w-3/5 rounded-full bg-muted" />
+        </div>
+      </div>
+    </div>
   );
 }
 

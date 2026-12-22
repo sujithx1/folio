@@ -32,7 +32,7 @@ function ForgotPassword() {
           : "We'll email you a link to set a new one."
       }
       footer={
-        <Link to="/login" className="hover:text-foreground">
+        <Link to="/login" className="font-medium text-primary underline-offset-4 hover:underline">
           Back to sign in
         </Link>
       }

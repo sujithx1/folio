@@ -55,7 +55,7 @@ function Login() {
           <Link
             to="/signup"
             search={{ redirect: to }}
-            className="font-medium text-foreground underline-offset-4 hover:underline"
+            className="font-medium text-primary underline-offset-4 hover:underline"
           >
             Create an account
           </Link>
@@ -86,7 +86,7 @@ function Login() {
         <div className="grid gap-2">
           <div className="flex items-center justify-between">
             <Label htmlFor="password">Password</Label>
-            <Link to="/forgot-password" className="text-xs text-muted-foreground hover:text-foreground">
+            <Link to="/forgot-password" className="text-[13px] text-muted-foreground hover:text-primary">
               Forgot password?
             </Link>
           </div>
