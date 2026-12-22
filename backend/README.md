@@ -76,8 +76,10 @@ implements this, and every route, the collaboration socket, search and public li
    `BETTER_AUTH_SECRET`). `localhost` in `DATABASE_URL` is the server itself. `WEB_URL` is
    optional: left empty, any website may call the API, and auth redirect links are not checked
    (see `src/lib/origins.ts`). Set it to your frontend's address to lock that down.
-2. Run `./deploy.sh` (or `docker compose up -d --build`). It builds the image, runs database
-   migrations, and waits until the API is healthy.
+2. Run `./deploy.sh`. It pulls the latest code (`git pull --ff-only`; local edits on the server stop
+   it rather than being overwritten), builds the image, runs database migrations, and waits until
+   the API is healthy. `./deploy.sh --no-pull` deploys the code as it is, and
+   `docker compose up -d --build` does the same without the checks.
 
 The API listens on `PORT` from `.env` (4100 if unset). Host networking needs a Linux
 server; on a Mac, turn on host networking in Docker Desktop. `./deploy.sh status`, `logs` and `stop`
