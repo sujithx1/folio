@@ -9,6 +9,7 @@ import { getSessionUser } from "../auth/middleware";
 import { db } from "../db/client";
 import { pageContent, pages } from "../db/schema";
 import { getRole } from "../lib/access";
+import { stripBasePath } from "../lib/base-path";
 import { isAllowedOrigin } from "../lib/origins";
 import { levelAtLeast, resolveAccess } from "../lib/permissions";
 import { subscribe, type WorkspaceEvent } from "../services/events";
@@ -176,7 +177,7 @@ async function onDocMessage(conn: Conn, room: Room, raw: Uint8Array) {
 /** Handles WebSocket upgrades for /collab/:pageId and /events/:workspaceId. Returns undefined when not a socket route. */
 export async function handleUpgrade(req: Request, server: Server<SocketData>): Promise<Response | undefined> {
   const url = new URL(req.url);
-  const match = url.pathname.match(/^\/(collab|events)\/([0-9a-f-]{36})$/);
+  const match = stripBasePath(url.pathname).match(/^\/(collab|events)\/([0-9a-f-]{36})$/);
   if (!match) return undefined;
 
   const origin = req.headers.get("origin");

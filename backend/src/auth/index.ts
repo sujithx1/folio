@@ -10,8 +10,9 @@ const googleEnabled = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 
 export const auth = betterAuth({
   appName: "Folio",
-  baseURL: env.API_URL,
-  basePath: "/api/auth",
+  // The full public auth address. Better Auth ignores basePath when the URL has a path of its own
+  // (API_URL under a sub-path such as https://example.com/folio), so the path is spelled out here.
+  baseURL: `${env.API_URL.replace(/\/+$/, "")}/api/auth`,
   secret: env.BETTER_AUTH_SECRET,
   trustedOrigins: openOrigins ? [] : [env.WEB_URL],
   // Open origins (no WEB_URL): accept requests from any site and don't check redirect links.

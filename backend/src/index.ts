@@ -2,6 +2,7 @@ import { createApp } from "./app";
 import { flushAll, handleUpgrade, type SocketData, websocket } from "./collab/server";
 import { env } from "./env";
 import { startJobs, stopJobs } from "./jobs";
+import { withoutBasePath } from "./lib/base-path";
 import { openOrigins } from "./lib/origins";
 
 const app = createApp();
@@ -11,7 +12,8 @@ const server = Bun.serve<SocketData>({
   async fetch(req, server) {
     const upgraded = await handleUpgrade(req, server);
     if (upgraded) return upgraded;
-    return app.fetch(req, { server });
+    // A proxy may pass on API_URL's path prefix (e.g. /folio); Folio's routes don't include it.
+    return app.fetch(withoutBasePath(req), { server });
   },
   websocket,
 });

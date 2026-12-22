@@ -11,6 +11,7 @@ import { secureHeaders } from "hono/secure-headers";
 import { auth, authFeatures } from "./auth";
 import { sessionMiddleware } from "./auth/middleware";
 import { env } from "./env";
+import { withBasePath } from "./lib/base-path";
 import { isAllowedOrigin, openOrigins } from "./lib/origins";
 import { rateLimit } from "./lib/rate-limit";
 import type { AppEnv } from "./lib/types";
@@ -61,7 +62,8 @@ export function createApp() {
   app.notFound((c) => c.json({ error: "Not found" }, 404));
 
   // Better Auth handles everything under /api/auth.
-  app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
+  // Better Auth routes on its public URL, which includes API_URL's path prefix (if any).
+  app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(withBasePath(c.req.raw)));
   app.get("/api/auth-features", (c) => c.json(authFeatures));
 
   app.route("/", health);
