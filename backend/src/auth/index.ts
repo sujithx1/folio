@@ -1,0 +1,71 @@
+import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { db } from "../db/client";
+import { account, session, user, verification } from "../db/schema";
+import { env } from "../env";
+import { actionEmail, sendMail } from "../lib/mail";
+
+const googleEnabled = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+
+export const auth = betterAuth({
+  appName: "Folio",
+  baseURL: env.API_URL,
+  basePath: "/api/auth",
+  secret: env.BETTER_AUTH_SECRET,
+  trustedOrigins: [env.WEB_URL],
+  database: drizzleAdapter(db, { provider: "pg", schema: { user, session, account, verification } }),
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 8,
+    // Without an email server there is no way to verify, so only require it when SMTP is set up.
+    requireEmailVerification: Boolean(env.SMTP_URL),
+    sendResetPassword: async ({ user, url }) => {
+      await sendMail({
+        to: user.email,
+        subject: "Reset your Folio password",
+        ...actionEmail({
+          heading: "Reset your password",
+          body: "Someone asked to reset the password for your Folio account. If it wasn't you, ignore this email.",
+          action: "Reset password",
+          url,
+        }),
+      });
+    },
+  },
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendMail({
+        to: user.email,
+        subject: "Verify your email for Folio",
+        ...actionEmail({
+          heading: "Welcome to Folio",
+          body: "Confirm your email address to finish setting up your account.",
+          action: "Verify email",
+          url,
+        }),
+      });
+    },
+  },
+  socialProviders: googleEnabled
+    ? { google: { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET } }
+    : {},
+  session: {
+    expiresIn: 60 * 60 * 24 * 30,
+    updateAge: 60 * 60 * 24,
+    cookieCache: { enabled: true, maxAge: 60 * 5 },
+  },
+  rateLimit: {
+    enabled: env.NODE_ENV !== "test",
+    window: 60,
+    max: 100,
+    customRules: {
+      "/sign-in/email": { window: 60, max: 10 },
+      "/sign-up/email": { window: 60, max: 5 },
+      "/request-password-reset": { window: 60, max: 3 },
+    },
+  },
+});
+
+export const authFeatures = { google: googleEnabled, emailVerificationRequired: Boolean(env.SMTP_URL) };

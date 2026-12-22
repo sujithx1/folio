@@ -1,0 +1,25 @@
+name: folio
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    container_name: folio-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: folio
+      POSTGRES_PASSWORD: folio
+      POSTGRES_DB: folio
+    ports:
+      - "127.0.0.1:5480:5432"
+    volumes:
+      - folio-pg:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U folio -d folio"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  folio-pg:
+    # Keeps the database created before the folder was renamed from folio-api.
+    name: folio-api_folio-pg

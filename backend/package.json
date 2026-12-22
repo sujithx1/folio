@@ -1,0 +1,43 @@
+{
+  "name": "folio-backend",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@types/bun": "latest",
+    "@types/nodemailer": "^8.0.2",
+    "drizzle-kit": "^0.31.11",
+    "y-websocket": "^3.1.0"
+  },
+  "peerDependencies": {
+    "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "@hono/zod-openapi": "^1.6.5",
+    "@huggingface/transformers": "^4.3.2",
+    "@scalar/hono-api-reference": "^0.12.34",
+    "better-auth": "^1.7.31",
+    "drizzle-orm": "^0.45.4",
+    "fractional-indexing": "^4.0.0",
+    "hono": "^5.0.4",
+    "lib0": "^0.2.121",
+    "nodemailer": "^10.6.10",
+    "onnxruntime-node": "^1.31.1",
+    "pg-boss": "^12.43.0",
+    "postgres": "^4.3.0",
+    "y-protocols": "^1.0.7",
+    "yjs": "^13.6.33",
+    "zod": "^4.6.7"
+  },
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "start": "bun src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check src",
+    "format": "biome check --write src",
+    "test": "NODE_ENV=test bun test",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "bun src/db/migrate.ts",
+    "db:studio": "drizzle-kit studio"
+  }
+}
