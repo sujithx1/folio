@@ -15,16 +15,20 @@ type Exec = typeof db | Tx;
 
 export type Section = "workspace" | "private";
 
-/** Starter pages for a brand-new workspace. */
+/** The first page of a brand-new workspace. Returns its id; the rest comes from ./welcome. */
 export async function createWelcomePages(tx: Tx, workspaceId: string, userId: string) {
-  await tx.insert(pages).values({
-    workspaceId,
-    title: "Getting started",
-    icon: "👋",
-    position: generateKeyBetween(null, null),
-    createdBy: userId,
-    updatedBy: userId,
-  });
+  const [page] = await tx
+    .insert(pages)
+    .values({
+      workspaceId,
+      title: "Getting started",
+      icon: "👋",
+      position: generateKeyBetween(null, null),
+      createdBy: userId,
+      updatedBy: userId,
+    })
+    .returning({ id: pages.id });
+  return page!.id;
 }
 
 const treeColumns = {
