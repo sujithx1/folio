@@ -9,6 +9,7 @@ import { actionEmail, sendMail } from "../lib/mail";
 import { iso } from "../lib/openapi";
 import type { SessionUser } from "../lib/types";
 import { createWelcomePages } from "./pages";
+import { createWelcomeContent } from "./welcome";
 
 const INVITE_DAYS = 7;
 
@@ -43,9 +44,13 @@ export async function createWorkspace(u: SessionUser, input: { name: string; ico
       .values({ name: input.name.trim(), icon: input.icon ?? null, ownerId: u.id })
       .returning();
     await tx.insert(workspaceMembers).values({ workspaceId: ws.id, userId: u.id, role: "owner" });
-    await createWelcomePages(tx, ws.id, u.id);
-    return ws;
+    const gettingStartedId = await createWelcomePages(tx, ws.id, u.id);
+    return { ...ws, gettingStartedId };
   });
+  // Starter pages that show off Folio. A failure here must not stop the workspace being created.
+  await createWelcomeContent(ws.id, u.id, ws.gettingStartedId).catch((e) =>
+    console.error("Could not create welcome pages", e),
+  );
   return { id: ws.id, name: ws.name, icon: ws.icon, role: "owner" as Role, createdAt: iso(ws.createdAt)! };
 }
 
