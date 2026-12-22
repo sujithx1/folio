@@ -69,14 +69,14 @@ implements this, and every route, the collaboration socket, search and public li
 `./deploy.sh` builds the API's Docker image and runs it as a container named `folio-api`. Postgres
 (with pgvector), the frontend and HTTPS are up to you.
 
-1. Copy `.env.example` to `.env.production` and fill it in (at least `DATABASE_URL`, `API_URL` and
+1. Copy `.env.example` to `.env` and fill it in (at least `DATABASE_URL`, `API_URL` and
    `BETTER_AUTH_SECRET`). Postgres on the same machine is `host.docker.internal`. `WEB_URL` is
    optional: left empty, any website may call the API, and auth redirect links are not checked
    (see `src/lib/origins.ts`). Set it to your frontend's address to lock that down.
 2. Run `./deploy.sh`. It runs database migrations, waits until the API is healthy, and rolls back to
    the previous version if the new one fails to start.
 
-The API listens on the `PORT` set in `.env.production` (4100 if unset), on `127.0.0.1` only; set
+The API listens on the `PORT` set in `.env` (4100 if unset), on `127.0.0.1` only; set
 `BIND=0.0.0.0` when running the script to make it reachable from outside the machine.
 `./deploy.sh status`, `logs` and `stop` do what they say; `./deploy.sh --help` lists the options.
 
