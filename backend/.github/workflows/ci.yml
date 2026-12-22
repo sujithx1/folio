@@ -1,0 +1,29 @@
+# Disabled for now: remove the leading '# ' from each line to turn CI back on.
+# name: CI
+# on: [push, pull_request]
+# jobs:
+#   check:
+#     runs-on: ubuntu-latest
+#     services:
+#       postgres:
+#         image: pgvector/pgvector:pg18
+#         env:
+#           POSTGRES_USER: folio
+#           POSTGRES_PASSWORD: folio
+#           POSTGRES_DB: folio_test
+#         ports: ["5432:5432"]
+#         options: --health-cmd "pg_isready -U folio" --health-interval 5s --health-retries 20
+#     env:
+#       DATABASE_URL: postgres://folio:folio@localhost:5432/folio_test
+#       WEB_URL: http://localhost:5180
+#       API_URL: http://localhost:4100
+#       BETTER_AUTH_SECRET: ci-secret-ci-secret-ci-secret-ci-secret
+#       EMBEDDINGS: "false"
+#     steps:
+#       - uses: actions/checkout@v4
+#       - uses: oven-sh/setup-bun@v2
+#       - run: bun install --frozen-lockfile
+#       - run: bun run typecheck
+#       - run: bun run lint
+#       - run: bun run db:migrate
+#       - run: NODE_ENV=test bun test

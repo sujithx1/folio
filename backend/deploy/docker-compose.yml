@@ -1,0 +1,58 @@
+# Self-hosting Folio: Postgres + API + web (Caddy, with automatic HTTPS).
+# Expects backend and frontend side by side:
+#   backend/deploy/docker-compose.yml  (this file)
+#   frontend/
+# Usage: cp .env.example .env, fill it in, then `docker compose up -d --build`.
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: folio
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: folio
+    volumes:
+      - pg:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U folio -d folio"]
+      interval: 5s
+      retries: 20
+
+  api:
+    build: ..
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://folio:${POSTGRES_PASSWORD}@postgres:5432/folio
+      WEB_URL: https://${FOLIO_DOMAIN}
+      API_URL: https://${FOLIO_DOMAIN}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      SMTP_URL: ${SMTP_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-Folio <no-reply@example.com>}
+      EMBEDDINGS: ${EMBEDDINGS:-true}
+    volumes:
+      - models:/app/.cache
+
+  web:
+    build:
+      context: ../../frontend
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      FOLIO_DOMAIN: ${FOLIO_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+
+volumes:
+  pg:
+  models:
+  caddy:

@@ -1,0 +1,94 @@
+import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, Outlet, redirect, useRouterState } from "@tanstack/react-router";
+import { ChevronsRight } from "lucide-react";
+import { useEffect } from "react";
+import { ApiError } from "@/api/client";
+import { Button } from "@/components/ui/button";
+import { RowPeek } from "@/features/database/row-peek";
+import { ImportItem, TemplatesItem } from "@/features/pages/import-templates";
+import { PageTree } from "@/features/pages/page-tree";
+import { TrashPopover } from "@/features/pages/trash-popover";
+import { useWorkspaceEvents } from "@/features/realtime/use-workspace-events";
+import { SearchDialog } from "@/features/search/search-dialog";
+import { Sidebar } from "@/features/shell/sidebar";
+import { lastWorkspace, workspaceQuery } from "@/features/workspace/queries";
+import { SettingsDialog } from "@/features/workspace/settings-dialog";
+import { sessionQuery } from "@/lib/auth-client";
+import { useUi } from "@/stores/ui";
+
+export const Route = createFileRoute("/_app/w/$workspaceId")({
+  beforeLoad: async ({ context, params }) => {
+    try {
+      const workspace = await context.queryClient.ensureQueryData(workspaceQuery(params.workspaceId));
+      lastWorkspace.set(workspace.id);
+      return { workspace };
+    } catch (e) {
+      if (e instanceof ApiError && (e.status === 404 || e.status === 400)) throw redirect({ to: "/" });
+      throw e;
+    }
+  },
+  component: WorkspaceLayout,
+});
+
+function WorkspaceLayout() {
+  const { workspaceId } = Route.useParams();
+  const ctx = Route.useRouteContext();
+  const workspace = useQuery({ ...workspaceQuery(workspaceId), initialData: ctx.workspace }).data;
+  const user = useQuery({ ...sessionQuery }).data?.user ?? ctx.user;
+  const { sidebarOpen, toggleSidebar } = useUi();
+  useWorkspaceEvents(workspaceId);
+
+  // On phones the sidebar covers the page, so close it after opening a page.
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  // biome-ignore lint/correctness/useExhaustiveDependencies: path is the trigger.
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 767px)").matches && useUi.getState().sidebarOpen)
+      useUi.getState().toggleSidebar();
+  }, [path]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "\\") {
+        e.preventDefault();
+        toggleSidebar();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [toggleSidebar]);
+
+  return (
+    <div className="flex h-svh overflow-hidden">
+      <Sidebar
+        workspace={workspace}
+        user={user}
+        footer={
+          <>
+            <TemplatesItem workspaceId={workspace.id} privateOnly={workspace.role === "guest"} />
+            <ImportItem workspaceId={workspace.id} privateOnly={workspace.role === "guest"} />
+            <TrashPopover workspaceId={workspace.id} />
+          </>
+        }
+      >
+        <PageTree workspaceId={workspace.id} canEditWorkspace={workspace.role !== "guest"} />
+      </Sidebar>
+      <main className="relative min-w-0 flex-1 overflow-y-auto">
+        {!sidebarOpen && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute top-2 left-2 z-20 size-7"
+            onClick={toggleSidebar}
+            aria-label="Open sidebar"
+          >
+            <ChevronsRight className="size-4" />
+          </Button>
+        )}
+        <Outlet />
+      </main>
+      <SettingsDialog workspace={workspace} user={user} />
+      <RowPeek user={user} />
+      <SearchDialog workspaceId={workspace.id} canCreateShared={workspace.role !== "guest"} />
+    </div>
+  );
+}
