@@ -3,7 +3,8 @@
 # replaces the container, which shares the server's network. Postgres (with pgvector) is the one
 # already running on the server. Settings come from .env (copy .env.example to start).
 #
-#   ./deploy.sh           build and start (or update), then wait until the API is healthy
+#   ./deploy.sh           git pull, then build and start (or update) and wait until the API is healthy
+#   ./deploy.sh --no-pull the same, with the code as it is (no git pull)
 #   ./deploy.sh status    show the container and its health
 #   ./deploy.sh logs      follow the API logs
 #   ./deploy.sh stop      stop and remove the container (the image and model cache stay)
@@ -39,8 +40,17 @@ check() {
   case "$PORT" in *[!0-9]*) die "PORT in .env must be a number." ;; esac
 }
 
+# Brings the checkout up to date. Fast-forward only: local commits or edits stop it instead of
+# being merged or overwritten. (.env files are not tracked, so they are never touched.)
+pull() {
+  git rev-parse --is-inside-work-tree >/dev/null 2>&1 || die "Not a git checkout; use ./deploy.sh --no-pull."
+  say "Pulling the latest code"
+  git pull --ff-only || die "git pull failed (see above). Check 'git status', or deploy as is with ./deploy.sh --no-pull."
+}
+
 deploy() {
   check
+  say "Deploying $(git log --oneline -1 2>/dev/null || echo "the code as it is")"
   say "Building and starting the Folio API (runs database migrations first)"
   if ! docker compose up -d --build --wait --wait-timeout 180; then
     docker compose ps
@@ -52,7 +62,12 @@ deploy() {
 }
 
 case "${1:-}" in
-"") deploy ;;
+"")
+  pull
+  # Run the freshly pulled deploy.sh, in case the pull changed it.
+  exec ./deploy.sh --no-pull
+  ;;
+--no-pull) deploy ;;
 status) docker compose ps ;;
 logs) docker compose logs -f --tail 100 api ;;
 stop)
