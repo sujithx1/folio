@@ -70,7 +70,7 @@ export function PageIcon({ page, className }: { page: Pick<TreeItem, "icon" | "t
   const Icon = page.type === "database" ? Table2 : FileText;
   return (
     <span className={cn("grid size-5 place-items-center", className)}>
-      <Icon className="size-4 text-muted-foreground" />
+      <Icon className="size-4 text-sidebar-foreground/60" strokeWidth={1.75} />
     </span>
   );
 }
@@ -172,7 +172,7 @@ function SectionHeader({
     <div
       ref={setNodeRef}
       className={cn(
-        "group/section mt-3 flex h-7 items-center rounded-md px-2 text-xs font-medium text-muted-foreground",
+        "group/section mt-4 flex h-7 items-center rounded-lg px-2 text-[13px] text-muted-foreground",
         droppableId && drop?.id === droppableId && "bg-primary/10 ring-1 ring-primary/40",
       )}
     >
@@ -250,7 +250,7 @@ function RootSection({
         <button
           type="button"
           onClick={add}
-          className="flex h-7 w-full items-center gap-2 rounded-md px-2 text-sm text-muted-foreground hover:bg-sidebar-accent"
+          className="flex h-8 w-full items-center gap-2.5 rounded-lg px-2 text-[14px] text-muted-foreground hover:bg-sidebar-accent"
         >
           <Plus className="size-4" /> Add a page
         </button>
@@ -311,10 +311,10 @@ function TreeRow({
         }}
         {...drag.attributes}
         {...drag.listeners}
-        style={{ paddingLeft: depth * 14 + 4 }}
+        style={{ paddingLeft: depth * 18 + 2 }}
         className={cn(
-          "group/row relative flex h-7 items-center gap-1 rounded-md pr-1 text-sm text-sidebar-foreground/85 hover:bg-sidebar-accent",
-          active && "bg-sidebar-accent font-medium text-sidebar-foreground",
+          "group/row relative flex h-8 items-center gap-1 rounded-lg pr-1 text-[14px] text-sidebar-foreground transition-colors hover:bg-sidebar-accent",
+          active && "bg-sidebar-accent text-sidebar-accent-foreground",
           drag.isDragging && "opacity-40",
           isTarget && drop?.pos === "inside" && "bg-primary/10 ring-1 ring-primary/40",
         )}
@@ -325,30 +325,27 @@ function TreeRow({
         {isTarget && drop?.pos === "after" && (
           <span className="absolute inset-x-1 -bottom-px h-0.5 rounded bg-primary" />
         )}
-        <button
-          type="button"
-          onClick={() => canExpand && toggle(`${keyPrefix}${page.id}`)}
-          className="relative grid size-5 shrink-0 place-items-center rounded hover:bg-foreground/10"
-          aria-label={expanded ? "Collapse" : "Expand"}
-          tabIndex={-1}
-        >
-          <PageIcon page={page} className={cn(canExpand && "group-hover/row:invisible")} />
-          {canExpand && (
-            <ChevronRight
-              className={cn(
-                "invisible absolute size-3.5 text-muted-foreground transition-transform group-hover/row:visible",
-                expanded && "rotate-90",
-              )}
-            />
-          )}
-        </button>
+        {canExpand ? (
+          <button
+            type="button"
+            onClick={() => toggle(`${keyPrefix}${page.id}`)}
+            className="grid size-5 shrink-0 place-items-center rounded text-muted-foreground/70 hover:bg-foreground/10 hover:text-foreground"
+            aria-label={expanded ? "Collapse" : "Expand"}
+            tabIndex={-1}
+          >
+            <ChevronRight className={cn("size-3.5 transition-transform", expanded && "rotate-90")} />
+          </button>
+        ) : (
+          <span className="size-5 shrink-0" />
+        )}
+        <PageIcon page={page} />
         {renaming ? (
           <RenameInput page={page} onDone={() => setRenaming(false)} />
         ) : (
           <Link
             to="/w/$workspaceId/p/$pageId"
             params={{ workspaceId, pageId: page.id }}
-            className="min-w-0 flex-1 truncate py-1"
+            className="min-w-0 flex-1 truncate py-1 pl-1"
             draggable={false}
           >
             {page.title || <span className="text-muted-foreground">Untitled</span>}
@@ -373,8 +370,8 @@ function TreeRow({
           ))}
           {children.data?.length === 0 && (
             <p
-              style={{ paddingLeft: (depth + 1) * 14 + 30 }}
-              className="h-7 py-1 text-sm text-muted-foreground"
+              style={{ paddingLeft: (depth + 1) * 18 + 50 }}
+              className="flex h-8 items-center text-[13px] text-muted-foreground"
             >
               No pages inside
             </p>

@@ -120,7 +120,7 @@ export function PageContent({
         </div>
       </div>
       {commentsOpen && (
-        <div className="sticky top-0 h-svh">
+        <div className="sticky top-0 h-[var(--pane-h,100svh)]">
           <CommentsPanel page={page} user={user} onClose={() => setCommentsOpen(false)} />
         </div>
       )}

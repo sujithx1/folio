@@ -28,13 +28,13 @@ export function SidebarItem({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex h-7 w-full items-center gap-2 rounded-md px-2 text-sm text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground",
-        active && "bg-sidebar-accent font-medium text-sidebar-foreground",
+        "flex h-8 w-full items-center gap-2.5 rounded-lg px-2 text-[14px] text-sidebar-foreground transition-colors hover:bg-sidebar-accent",
+        active && "bg-sidebar-accent text-sidebar-accent-foreground",
       )}
     >
-      <Icon className="size-4 shrink-0 text-muted-foreground" />
+      <Icon className="size-[18px] shrink-0 text-sidebar-foreground/65" strokeWidth={1.75} />
       <span className="flex-1 truncate text-left">{label}</span>
-      {shortcut && <kbd className="text-[10px] text-muted-foreground">{shortcut}</kbd>}
+      {shortcut && <kbd className="font-sans text-[11px] text-muted-foreground/80">{shortcut}</kbd>}
     </button>
   );
 }
@@ -83,12 +83,12 @@ export function Sidebar({
       <aside
         style={{ width: sidebarOpen ? sidebarWidth : 0 }}
         className={cn(
-          "group/sidebar flex h-svh shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground transition-[width] duration-200",
-          "max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:shadow-xl md:relative",
-          !sidebarOpen && "overflow-hidden border-r-0",
+          "group/sidebar flex h-svh shrink-0 flex-col bg-sidebar text-sidebar-foreground transition-[width] duration-200",
+          "max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:border-r max-md:shadow-xl md:relative",
+          !sidebarOpen && "overflow-hidden max-md:border-r-0",
         )}
       >
-        <div className="flex items-center gap-1 p-2">
+        <div className="flex items-center gap-1 px-2.5 pt-3 pb-2">
           <WorkspaceSwitcher workspace={workspace} user={user} />
           <Tooltip>
             <TooltipTrigger asChild>
@@ -105,13 +105,13 @@ export function Sidebar({
             <TooltipContent>Close sidebar (⌘\)</TooltipContent>
           </Tooltip>
         </div>
-        <nav className="space-y-0.5 px-2">
+        <nav className="space-y-px px-2.5">
           <SidebarItem icon={Search} label="Search" shortcut="⌘K" onClick={() => setSearchOpen(true)} />
           <SidebarItem icon={Settings} label="Settings" onClick={() => openSettings("account")} />
           <SidebarItem icon={SquarePen} label="New page" onClick={newPage} />
         </nav>
-        <div className="mt-3 min-h-0 flex-1 overflow-y-auto px-2 pb-4">{children}</div>
-        <div className="space-y-0.5 border-t p-2">
+        <div className="mt-2 min-h-0 flex-1 overflow-y-auto px-2.5 pb-4">{children}</div>
+        <div className="space-y-px px-2.5 pt-1 pb-3">
           {footer}
           {(workspace.role === "owner" || workspace.role === "admin") && (
             <SidebarItem icon={UserPlus} label="Invite members" onClick={() => openSettings("members")} />

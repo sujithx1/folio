@@ -14,6 +14,7 @@ import { Sidebar } from "@/features/shell/sidebar";
 import { lastWorkspace, workspaceQuery } from "@/features/workspace/queries";
 import { SettingsDialog } from "@/features/workspace/settings-dialog";
 import { sessionQuery } from "@/lib/auth-client";
+import { cn } from "@/lib/utils";
 import { useUi } from "@/stores/ui";
 
 export const Route = createFileRoute("/_app/w/$workspaceId")({
@@ -58,7 +59,8 @@ function WorkspaceLayout() {
   }, [toggleSidebar]);
 
   return (
-    <div className="flex h-svh overflow-hidden">
+    // The sidebar sits on the warm frame; the page is a white card inset beside it.
+    <div className="flex h-svh overflow-hidden bg-sidebar">
       <Sidebar
         workspace={workspace}
         user={user}
@@ -72,7 +74,13 @@ function WorkspaceLayout() {
       >
         <PageTree workspaceId={workspace.id} canEditWorkspace={workspace.role !== "guest"} />
       </Sidebar>
-      <main className="relative min-w-0 flex-1 overflow-y-auto">
+      <main
+        className={cn(
+          "relative min-w-0 flex-1 overflow-y-auto bg-background [--pane-h:100svh]",
+          "md:my-2 md:mr-2 md:rounded-xl md:border md:border-sidebar-border md:shadow-[0_1px_3px_oklch(0.3_0.02_70/0.06)] md:[--pane-h:calc(100svh-1rem-2px)]",
+          !sidebarOpen && "md:ml-2",
+        )}
+      >
         {!sidebarOpen && (
           <Button
             variant="ghost"

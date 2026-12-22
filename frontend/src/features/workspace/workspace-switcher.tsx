@@ -27,10 +27,10 @@ export function WorkspaceSwitcher({ workspace, user }: { workspace: Workspace; u
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm font-medium outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring">
+      <DropdownMenuTrigger className="group/ws flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[15px] font-semibold text-sidebar-accent-foreground outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring">
         <WorkspaceIcon ws={workspace} />
         <span className="truncate">{workspace.name}</span>
-        <ChevronsUpDown className="ml-auto size-3.5 shrink-0 text-muted-foreground" />
+        <ChevronsUpDown className="ml-auto size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/ws:opacity-100" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-64">
         <DropdownMenuLabel className="truncate text-xs font-normal text-muted-foreground">

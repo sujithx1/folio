@@ -44,11 +44,11 @@ export function CommentsButton({
     <Button
       variant={open ? "secondary" : "ghost"}
       size="sm"
-      className="h-7 px-2"
+      className="h-8 min-w-8 px-2 text-foreground/75"
       onClick={onToggle}
       aria-label="Comments"
     >
-      <MessageSquare className="size-4" />
+      <MessageSquare className="size-[18px]" strokeWidth={1.75} />
       {openCount > 0 && <span className="text-xs tabular-nums">{openCount}</span>}
     </Button>
   );

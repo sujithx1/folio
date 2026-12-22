@@ -134,7 +134,7 @@ export function SharePopover({ page }: { page: Page }) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="sm" className="h-7">
+        <Button variant="ghost" size="sm" className="h-8 px-3 text-[14px] font-normal text-foreground/85">
           Share
         </Button>
       </PopoverTrigger>
