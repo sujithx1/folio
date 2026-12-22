@@ -27,7 +27,7 @@ export function WorkspaceSwitcher({ workspace, user }: { workspace: Workspace; u
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="group/ws flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[15px] font-semibold text-sidebar-accent-foreground outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring">
+      <DropdownMenuTrigger className="group/ws flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[15px] font-semibold text-sidebar-accent-foreground outline-none hover:bg-sidebar-accent focus-visible:bg-sidebar-accent focus-visible:ring-1 focus-visible:ring-ring/40 data-[state=open]:bg-sidebar-accent">
         <WorkspaceIcon ws={workspace} />
         <span className="truncate">{workspace.name}</span>
         <ChevronsUpDown className="ml-auto size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/ws:opacity-100" />

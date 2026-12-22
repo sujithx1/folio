@@ -100,7 +100,7 @@ function PublicPage() {
           <Logo className="text-sm" />
         </a>
       </header>
-      {style && <div className="h-[30vh] max-h-72 min-h-36" style={style} />}
+      {style && <div className="folio-cover relative h-[30vh] max-h-72 min-h-36" style={style} />}
       <main
         className={cn("mx-auto w-full px-6 pb-32 sm:px-24", wide ? "max-w-none sm:px-12" : "max-w-[52rem]")}
       >

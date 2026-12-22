@@ -1,4 +1,9 @@
-import { BlockNoteSchema, defaultBlockSpecs, defaultInlineContentSpecs } from "@blocknote/core";
+import {
+  BlockNoteSchema,
+  createCodeBlockSpec,
+  defaultBlockSpecs,
+  defaultInlineContentSpecs,
+} from "@blocknote/core";
 import { createReactBlockSpec, createReactInlineContentSpec } from "@blocknote/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -8,6 +13,7 @@ import { DatabaseView } from "@/features/database/database-view";
 import { pageQuery } from "@/features/pages/queries";
 import { usePublicShare } from "@/features/sharing/public-context";
 import { PublicDatabase, publicPageQuery } from "@/features/sharing/public-database";
+import { CODE_LANGUAGES, DEFAULT_CODE_LANGUAGE } from "./code-languages";
 
 const CALLOUT_COLORS: Record<string, string> = {
   gray: "bg-muted",
@@ -212,6 +218,11 @@ export const schema = BlockNoteSchema.create({
   inlineContentSpecs: { ...defaultInlineContentSpecs, mention: Mention },
   blockSpecs: {
     ...defaultBlockSpecs,
+    codeBlock: createCodeBlockSpec({
+      defaultLanguage: DEFAULT_CODE_LANGUAGE,
+      supportedLanguages: CODE_LANGUAGES,
+      indentLineWithTab: true,
+    }),
     callout: Callout(),
     subpage: SubPage(),
     database: InlineDatabase(),
