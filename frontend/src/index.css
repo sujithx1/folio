@@ -259,6 +259,18 @@
   color: var(--popover-foreground);
 }
 
+/* Syntax colours: each token carries a light and a dark colour from Shiki; use the one for the theme. */
+.folio-editor .bn-editor [data-content-type="codeBlock"] pre [style*="--shiki-light"] {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style);
+  font-weight: var(--shiki-light-font-weight);
+}
+.dark .folio-editor .bn-editor [data-content-type="codeBlock"] pre [style*="--shiki-dark"] {
+  color: var(--shiki-dark);
+  font-style: var(--shiki-dark-font-style);
+  font-weight: var(--shiki-dark-font-weight);
+}
+
 /* Page covers: a soft shade in dark mode, drawn under the cover's buttons. */
 .dark .folio-cover::before {
   content: "";

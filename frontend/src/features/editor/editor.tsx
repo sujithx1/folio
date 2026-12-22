@@ -21,6 +21,7 @@ import { membersQuery } from "@/features/workspace/queries";
 import { useActiveEditor } from "@/stores/editor";
 import { usePendingImport } from "@/stores/imports";
 import { type FolioEditor, schema } from "./blocks";
+import { syntaxHighlighting } from "./highlighter";
 import { type CollabState, FRAGMENT } from "./use-collab-doc";
 
 export type EditorHandle = { focusStart: () => void };
@@ -51,6 +52,7 @@ export const PageEditor = forwardRef<EditorHandle, Props>(function PageEditor(
           provider: collab.provider,
           showCursorLabels: "activity",
         }),
+        syntaxHighlighting(),
       ],
       tables: { headers: true, cellBackgroundColor: true, cellTextColor: true },
       // File uploads are on hold: images, video and files are added by link only.
