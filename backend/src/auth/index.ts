@@ -4,6 +4,7 @@ import { db } from "../db/client";
 import { account, session, user, verification } from "../db/schema";
 import { env } from "../env";
 import { actionEmail, sendMail } from "../lib/mail";
+import { openOrigins } from "../lib/origins";
 
 const googleEnabled = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 
@@ -12,7 +13,9 @@ export const auth = betterAuth({
   baseURL: env.API_URL,
   basePath: "/api/auth",
   secret: env.BETTER_AUTH_SECRET,
-  trustedOrigins: [env.WEB_URL],
+  trustedOrigins: openOrigins ? [] : [env.WEB_URL],
+  // Open origins (no WEB_URL): accept requests from any site and don't check redirect links.
+  ...(openOrigins ? { advanced: { disableCSRFCheck: true, disableOriginCheck: true } } : {}),
   database: drizzleAdapter(db, { provider: "pg", schema: { user, session, account, verification } }),
   emailAndPassword: {
     enabled: true,

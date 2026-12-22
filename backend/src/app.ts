@@ -1,6 +1,7 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { Scalar } from "@scalar/hono-api-reference";
 import { bodyLimit } from "hono/body-limit";
+import { contextStorage } from "hono/context-storage";
 import { cors } from "hono/cors";
 import { csrf } from "hono/csrf";
 import { HTTPException } from "hono/http-exception";
@@ -10,6 +11,7 @@ import { secureHeaders } from "hono/secure-headers";
 import { auth, authFeatures } from "./auth";
 import { sessionMiddleware } from "./auth/middleware";
 import { env } from "./env";
+import { isAllowedOrigin, openOrigins } from "./lib/origins";
 import { rateLimit } from "./lib/rate-limit";
 import type { AppEnv } from "./lib/types";
 import { commentsRouter } from "./routes/comments";
@@ -36,13 +38,15 @@ export function createApp() {
     },
   });
 
+  app.use("*", contextStorage());
   app.use("*", requestId());
   if (env.NODE_ENV !== "test") app.use("*", logger());
   app.use("*", secureHeaders({ crossOriginResourcePolicy: "cross-origin" }));
   app.use(
     "*",
     cors({
-      origin: env.WEB_URL,
+      // Echo the caller's origin when any origin is allowed: a literal "*" can't carry cookies.
+      origin: openOrigins ? (origin) => origin || null : env.WEB_URL,
       credentials: true,
       allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
       allowHeaders: ["Content-Type", "Authorization"],
@@ -64,7 +68,7 @@ export function createApp() {
 
   app.use("/api/*", sessionMiddleware);
   // Reject cross-site form posts; the browser app always sends its own Origin.
-  app.use("/api/*", csrf({ origin: env.WEB_URL }));
+  app.use("/api/*", csrf({ origin: (origin) => isAllowedOrigin(origin) }));
   // CSV imports can be large; everything else is small JSON.
   app.use("/api/workspaces/:id/import/*", bodyLimit({ maxSize: 25 * 1024 * 1024 }));
   app.use("/api/*", async (c, next) => {

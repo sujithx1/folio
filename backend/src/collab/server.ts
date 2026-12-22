@@ -8,8 +8,8 @@ import * as Y from "yjs";
 import { getSessionUser } from "../auth/middleware";
 import { db } from "../db/client";
 import { pageContent, pages } from "../db/schema";
-import { env } from "../env";
 import { getRole } from "../lib/access";
+import { isAllowedOrigin } from "../lib/origins";
 import { levelAtLeast, resolveAccess } from "../lib/permissions";
 import { subscribe, type WorkspaceEvent } from "../services/events";
 import { onContentSaved } from "../services/indexing";
@@ -180,7 +180,7 @@ export async function handleUpgrade(req: Request, server: Server<SocketData>): P
   if (!match) return undefined;
 
   const origin = req.headers.get("origin");
-  if (origin && origin !== env.WEB_URL) return new Response("Bad origin", { status: 403 });
+  if (origin && !isAllowedOrigin(origin)) return new Response("Bad origin", { status: 403 });
 
   const user = await getSessionUser(req.headers);
   if (!user) return new Response("Sign in required", { status: 401 });
