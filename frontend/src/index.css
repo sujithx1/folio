@@ -143,14 +143,21 @@
   padding-inline: 54px;
   font-size: 16px;
 }
-.folio-editor .bn-editor [data-content-type="heading"][data-level="1"] h1 {
-  font-size: 1.875em;
+/* BlockNote sizes a heading's block with --level; the h1-h3 inside must not scale it again. */
+.folio-editor .bn-editor [data-content-type="heading"] {
+  --level: 1.875em;
+  padding-top: 14px;
 }
-.folio-editor .bn-editor [data-content-type="heading"][data-level="2"] h2 {
-  font-size: 1.5em;
+.folio-editor .bn-editor [data-content-type="heading"][data-level="2"] {
+  --level: 1.375em;
 }
-.folio-editor .bn-editor [data-content-type="heading"][data-level="3"] h3 {
-  font-size: 1.25em;
+.folio-editor .bn-editor [data-content-type="heading"][data-level="3"] {
+  --level: 1.15em;
+}
+.folio-editor .bn-editor [data-content-type="heading"] :is(h1, h2, h3) {
+  font-size: 1em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 /* A comment's block flashes when you jump to it. */
