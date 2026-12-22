@@ -7,7 +7,7 @@
 #   ./deploy.sh logs      follow the API logs
 #   ./deploy.sh stop      stop and remove the container (the image and model cache stay)
 #
-# Settings come from an env file, .env.production by default (copy .env.example to start).
+# Settings come from an env file, .env by default (copy .env.example to start).
 # Needs DATABASE_URL, API_URL and BETTER_AUTH_SECRET; see .env.example for the rest.
 # WEB_URL is optional: left empty, any website may call the API (CORS "*").
 # PORT in the env file is the port the API listens on, inside and outside the container (default 4100).
@@ -20,7 +20,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")"
-ENV_FILE="${ENV_FILE:-.env.production}"
+ENV_FILE="${ENV_FILE:-.env}"
 BIND="${BIND:-127.0.0.1}"
 NAME="${NAME:-folio-api}"
 
