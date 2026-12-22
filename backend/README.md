@@ -12,7 +12,10 @@ Needs [Bun](https://bun.sh) 1.3+ and Docker. The web app lives in `../frontend`.
 
 ```bash
 cp .env.example .env            # then set BETTER_AUTH_SECRET (openssl rand -base64 32)
-docker compose up -d            # Postgres 18 + pgvector on port 5480
+# Postgres 18 + pgvector on port 5480 (skip if you already have one; point DATABASE_URL at it)
+docker run -d --name folio-postgres --restart unless-stopped -p 127.0.0.1:5480:5432 \
+  -e POSTGRES_USER=folio -e POSTGRES_PASSWORD=folio -e POSTGRES_DB=folio \
+  -v folio-api_folio-pg:/var/lib/postgresql pgvector/pgvector:pg18
 bun install
 bun run db:migrate
 bun run dev                     # http://localhost:4100
@@ -66,18 +69,18 @@ implements this, and every route, the collaboration socket, search and public li
 
 ## Deploying
 
-`./deploy.sh` builds the API's Docker image and runs it as a container named `folio-api`. Postgres
-(with pgvector), the frontend and HTTPS are up to you.
+`docker-compose.yml` runs the API on the server's own network, with settings from `.env`. Postgres
+(with pgvector), the frontend and HTTPS are up to you; the database is the one already running.
 
 1. Copy `.env.example` to `.env` and fill it in (at least `DATABASE_URL`, `API_URL` and
-   `BETTER_AUTH_SECRET`). Postgres on the same machine is `host.docker.internal`. `WEB_URL` is
+   `BETTER_AUTH_SECRET`). `localhost` in `DATABASE_URL` is the server itself. `WEB_URL` is
    optional: left empty, any website may call the API, and auth redirect links are not checked
    (see `src/lib/origins.ts`). Set it to your frontend's address to lock that down.
-2. Run `./deploy.sh`. It runs database migrations, waits until the API is healthy, and rolls back to
-   the previous version if the new one fails to start.
+2. Run `./deploy.sh` (or `docker compose up -d --build`). It builds the image, runs database
+   migrations, and waits until the API is healthy.
 
-The API listens on the `PORT` set in `.env` (4100 if unset), on `127.0.0.1` only; set
-`BIND=0.0.0.0` when running the script to make it reachable from outside the machine.
-`./deploy.sh status`, `logs` and `stop` do what they say; `./deploy.sh --help` lists the options.
+The API listens on `PORT` from `.env` (4100 if unset). Host networking needs a Linux
+server; on a Mac, turn on host networking in Docker Desktop. `./deploy.sh status`, `logs` and `stop`
+do what they say.
 
 On hold for later: file uploads and media, and notifications.
