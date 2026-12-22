@@ -56,6 +56,16 @@ export function UserAvatar({
   );
 }
 
+const TINTS = [
+  "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300",
+  "bg-sky-500/15 text-sky-800 dark:text-sky-300",
+  "bg-amber-500/20 text-amber-800 dark:text-amber-300",
+  "bg-rose-500/15 text-rose-800 dark:text-rose-300",
+  "bg-teal-500/15 text-teal-800 dark:text-teal-300",
+  "bg-orange-500/15 text-orange-800 dark:text-orange-300",
+];
+
+/** A workspace's emoji, or two letters of its name on a soft colour picked from the name. */
 export function WorkspaceIcon({
   ws,
   className,
@@ -63,14 +73,16 @@ export function WorkspaceIcon({
   ws: { name: string; icon?: string | null };
   className?: string;
 }) {
+  const letters = ws.name.replace(/[^\p{L}\p{N}]/gu, "").slice(0, 2);
   return (
     <span
       className={cn(
-        "grid size-5 shrink-0 place-items-center rounded bg-muted text-xs font-semibold",
+        "grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold",
+        ws.icon ? "bg-muted text-sm" : TINTS[hash(ws.name) % TINTS.length],
         className,
       )}
     >
-      {ws.icon || ws.name.slice(0, 1).toUpperCase()}
+      {ws.icon || (letters ? letters[0]!.toUpperCase() + letters.slice(1).toLowerCase() : "?")}
     </span>
   );
 }

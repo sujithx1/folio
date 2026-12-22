@@ -4,6 +4,7 @@ import {
   ArrowLeftRight,
   Copy,
   Download,
+  Eye,
   FileCode2,
   FileText,
   History,
@@ -11,14 +12,17 @@ import {
   LayoutTemplate,
   Link2,
   Lock,
+  LockKeyhole,
   LockOpen,
-  MoreHorizontal,
+  MessageSquare,
+  MoreVertical,
   Printer,
   RotateCcw,
   Sheet,
   Smile,
   Star,
   Trash2,
+  Users,
 } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -71,14 +75,17 @@ export function PageHeaderBar({ page, actions }: { page: Page; actions?: ReactNo
   return (
     <header
       className={cn(
-        "sticky top-0 z-10 flex h-11 items-center gap-2 bg-background/90 px-3 backdrop-blur",
-        !sidebarOpen && "pl-11",
+        "sticky top-0 z-10 flex h-12 items-center gap-1 bg-background/90 px-4 backdrop-blur",
+        !sidebarOpen && "pl-12",
       )}
     >
-      <nav className="flex min-w-0 flex-1 items-center text-sm" aria-label="Breadcrumbs">
+      <nav
+        className="flex min-w-0 flex-1 items-center text-[14px] text-muted-foreground"
+        aria-label="Breadcrumbs"
+      >
         {crumbs.map((c, i) => (
           <Fragment key={c?.id ?? "gap"}>
-            {i > 0 && <span className="px-1 text-muted-foreground/60">/</span>}
+            {i > 0 && <span className="px-1 text-muted-foreground/45">/</span>}
             {c ? (
               <button
                 type="button"
@@ -88,7 +95,10 @@ export function PageHeaderBar({ page, actions }: { page: Page; actions?: ReactNo
                     params: { workspaceId: page.workspaceId, pageId: c.id },
                   })
                 }
-                className="flex min-w-0 items-center gap-1 rounded px-1 py-0.5 hover:bg-accent"
+                className={cn(
+                  "flex min-w-0 items-center gap-1.5 rounded-md px-1.5 py-1 transition-colors hover:bg-accent hover:text-foreground",
+                  i === crumbs.length - 1 && "text-foreground/80",
+                )}
               >
                 <PageIcon page={c} className="size-4 text-sm" />
                 <span className="max-w-40 truncate">{c.title || "Untitled"}</span>
@@ -102,17 +112,22 @@ export function PageHeaderBar({ page, actions }: { page: Page; actions?: ReactNo
           <Lock className="ml-2 size-3.5 shrink-0 text-muted-foreground" aria-label="Locked" />
         )}
       </nav>
-      <span className="hidden text-xs text-muted-foreground sm:inline">Edited {timeAgo(page.updatedAt)}</span>
+      <span className="mr-1 hidden text-xs text-muted-foreground lg:inline">
+        Edited {timeAgo(page.updatedAt)}
+      </span>
       {actions}
       {page.type !== "row" && <SharePopover page={page} />}
       <Button
         variant="ghost"
         size="icon"
-        className="size-7"
+        className="size-8 text-foreground/75"
         onClick={() => fav.mutate({ pageId: page.id, favorite: !page.isFavorite })}
         aria-label={page.isFavorite ? "Remove from favorites" : "Add to favorites"}
       >
-        <Star className={cn("size-4", page.isFavorite && "fill-amber-400 text-amber-400")} />
+        <Star
+          className={cn("size-[18px]", page.isFavorite && "fill-amber-400 text-amber-400")}
+          strokeWidth={1.75}
+        />
       </Button>
       <PageMenu page={page} />
     </header>
@@ -152,8 +167,8 @@ function PageMenu({ page }: { page: Page }) {
       <HistoryDialog page={page} open={historyOpen} onOpenChange={setHistoryOpen} />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="size-7" aria-label="Page options">
-            <MoreHorizontal className="size-4" />
+          <Button variant="ghost" size="icon" className="size-8 text-foreground/75" aria-label="Page options">
+            <MoreVertical className="size-[18px]" strokeWidth={1.75} />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-60">
@@ -305,6 +320,55 @@ export function TrashBanner({ page }: { page: Page }) {
   );
 }
 
+const BADGE_TONES = {
+  green: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
+  amber: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
+  sky: "bg-sky-500/12 text-sky-700 dark:text-sky-300",
+  orange: "bg-orange-500/12 text-orange-700 dark:text-orange-300",
+  gray: "bg-muted text-muted-foreground",
+} as const;
+
+/** Small status chips above the title: who can see the page and how you can use it. */
+function PageBadges({ page }: { page: Page }) {
+  if (page.type === "row") return null;
+  const badges: { icon: typeof Lock; label: string; tone: keyof typeof BADGE_TONES; hint: string }[] = [
+    page.isPrivate
+      ? { icon: Lock, label: "Private", tone: "amber", hint: "Only you and people you share it with" }
+      : { icon: Users, label: "Workspace", tone: "green", hint: "Everyone in this workspace can find it" },
+  ];
+  if (page.isLocked)
+    badges.push({ icon: LockKeyhole, label: "Locked", tone: "sky", hint: "Editing is turned off" });
+  if (page.isTemplate)
+    badges.push({ icon: LayoutTemplate, label: "Template", tone: "orange", hint: "Used for new pages" });
+  if (page.access === "view")
+    badges.push({ icon: Eye, label: "View only", tone: "gray", hint: "You can read it" });
+  if (page.access === "comment")
+    badges.push({
+      icon: MessageSquare,
+      label: "Can comment",
+      tone: "gray",
+      hint: "You can read and comment",
+    });
+
+  return (
+    <div className="mt-1 flex flex-wrap gap-1.5">
+      {badges.map(({ icon: Icon, label, tone, hint }) => (
+        <span
+          key={label}
+          title={hint}
+          className={cn(
+            "inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium",
+            BADGE_TONES[tone],
+          )}
+        >
+          <Icon className="size-3.5" strokeWidth={2} />
+          {label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 /** Cover, icon and title. `onEnter` moves focus into the page body. */
 export function PageTitleBlock({
   page,
@@ -391,6 +455,7 @@ export function PageTitleBlock({
           </div>
         )}
         {!editable && !page.icon && <div className={cn(!style && "mt-16", "h-8")} />}
+        <PageBadges page={page} />
         <TitleInput
           page={page}
           editable={editable}
@@ -483,7 +548,7 @@ function TitleInput({
           onEnter?.();
         }
       }}
-      className="mt-1 mb-2 block w-full resize-none overflow-hidden bg-transparent text-4xl leading-tight font-bold outline-none placeholder:text-muted-foreground/50"
+      className="mt-2 mb-2 block w-full resize-none overflow-hidden bg-transparent text-[2rem] leading-tight font-semibold tracking-tight outline-none placeholder:text-muted-foreground/45"
     />
   );
 }
