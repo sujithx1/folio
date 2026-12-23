@@ -1,10 +1,20 @@
 import createClient from "openapi-fetch";
+import { authToken } from "@/lib/auth-token";
 import type { paths } from "./schema";
 
 /** Empty in production: the API is served from the same address as the app (see deploy/Caddyfile). */
 export const API_URL: string = import.meta.env.VITE_API_URL ?? "";
 
 export const api = createClient<paths>({ baseUrl: API_URL, credentials: "include" });
+
+// Token login (see lib/auth-token.ts): every API request carries the saved token.
+api.use({
+  onRequest({ request }) {
+    const token = authToken.get();
+    if (token) request.headers.set("Authorization", `Bearer ${token}`);
+    return request;
+  },
+});
 
 export class ApiError extends Error {
   status: number;

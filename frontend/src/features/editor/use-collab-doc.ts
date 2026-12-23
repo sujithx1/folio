@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { IndexeddbPersistence } from "y-indexeddb";
 import { WebsocketProvider } from "y-websocket";
 import * as Y from "yjs";
+import { authToken } from "@/lib/auth-token";
 
 export const WS_URL: string =
   import.meta.env.VITE_WS_URL ||
@@ -33,7 +34,10 @@ export function useCollabDoc(pageId: string, user: CollabUser, enabled = true): 
     if (!enabled || !pageId) return;
     const doc = new Y.Doc();
     const local = new IndexeddbPersistence(`folio:${pageId}`, doc);
+    const token = authToken.get();
     const provider = new WebsocketProvider(`${WS_URL}/collab`, pageId, doc, {
+      // Sockets can't carry an Authorization header, so the login token goes in the URL.
+      params: token ? { token } : {},
       disableBc: true,
       maxBackoffTime: 5000,
     });
