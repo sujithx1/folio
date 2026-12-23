@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { WS_URL } from "@/features/editor/use-collab-doc";
 import { pageKeys, patchPageInCaches } from "@/features/pages/queries";
+import { tokenQuery } from "@/lib/auth-token";
 
 type WorkspaceEvent =
   | { type: "tree"; parentId: string | null; isPrivate: boolean }
@@ -49,7 +50,7 @@ export function useWorkspaceEvents(workspaceId: string) {
     };
 
     const connect = () => {
-      ws = new WebSocket(`${WS_URL}/events/${workspaceId}`);
+      ws = new WebSocket(`${WS_URL}/events/${workspaceId}${tokenQuery()}`);
       ws.onopen = () => {
         // Anything could have changed while we were away.
         if (retry > 0) qc.invalidateQueries({ queryKey: pageKeys.all(workspaceId) });

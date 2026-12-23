@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { bearer } from "better-auth/plugins";
 import { db } from "../db/client";
 import { account, session, user, verification } from "../db/schema";
 import { env } from "../env";
@@ -52,6 +53,10 @@ export const auth = betterAuth({
       });
     },
   },
+  // Token login: sign-in also returns the session as a token (set-auth-token header) that the app keeps
+  // and sends back as "Authorization: Bearer ...". Unlike a cookie, browsers send it to an API on another
+  // site too (e.g. the app on *.pages.dev). Cookies keep working as before.
+  plugins: [bearer()],
   socialProviders: googleEnabled
     ? { google: { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET } }
     : {},

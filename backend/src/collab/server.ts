@@ -183,7 +183,11 @@ export async function handleUpgrade(req: Request, server: Server<SocketData>): P
   const origin = req.headers.get("origin");
   if (origin && !isAllowedOrigin(origin)) return new Response("Bad origin", { status: 403 });
 
-  const user = await getSessionUser(req.headers);
+  // Browsers can't add headers to a WebSocket, so the app sends its login token as ?token=.
+  const headers = new Headers(req.headers);
+  const token = url.searchParams.get("token");
+  if (token) headers.set("authorization", `Bearer ${token}`);
+  const user = await getSessionUser(headers);
   if (!user) return new Response("Sign in required", { status: 401 });
 
   const [, kind, id] = match as unknown as [string, "collab" | "events", string];

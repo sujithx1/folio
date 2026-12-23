@@ -51,6 +51,8 @@ export function createApp() {
       credentials: true,
       allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
       allowHeaders: ["Content-Type", "Authorization"],
+      // The app reads its login token from this header after signing in.
+      exposeHeaders: ["set-auth-token"],
     }),
   );
 
