@@ -48,14 +48,7 @@ function ReadOnlyDoc({ content }: { content: string }) {
     },
     [doc],
   );
-  return (
-    <BlockNoteView
-      editor={editor}
-      editable={false}
-      theme={resolvedTheme}
-      className="folio-editor -mx-[54px]"
-    />
-  );
+  return <BlockNoteView editor={editor} editable={false} theme={resolvedTheme} className="folio-editor" />;
 }
 
 function PublicPage() {
@@ -104,7 +97,13 @@ function PublicPage() {
       </header>
       {style && <div className="folio-cover relative h-[30vh] max-h-72 min-h-36" style={style} />}
       <main
-        className={cn("mx-auto w-full px-6 pb-32 sm:px-24", wide ? "max-w-none sm:px-12" : "max-w-[52rem]")}
+        className={cn(
+          // --editor-gutter matches the side padding wherever it is under the editor's 54px.
+          "mx-auto w-full px-6 pb-32 [--editor-gutter:24px]",
+          wide
+            ? "max-w-none sm:px-12 sm:[--editor-gutter:48px]"
+            : "max-w-[52rem] sm:px-24 sm:[--editor-gutter:54px]",
+        )}
       >
         {page.icon && (
           <div className={cn("text-7xl leading-none", style ? "-mt-10" : "mt-16")}>{page.icon}</div>

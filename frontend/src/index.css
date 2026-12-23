@@ -139,9 +139,14 @@
 /* BlockNote's shadcn theme uses Tailwind classes from its package. */
 @source "../node_modules/@blocknote/shadcn";
 
+/* The editor reaches into the page's side padding to make room for the block handles.
+   --editor-gutter is set to that padding where it is narrower than 54px (phones, peeks). */
+.folio-editor {
+  margin-inline: calc(-1 * var(--editor-gutter, 54px));
+}
 .folio-editor .bn-editor {
   background: transparent;
-  padding-inline: 54px;
+  padding-inline: var(--editor-gutter, 54px);
   font-size: 16px;
 }
 /* Editor text and links follow Folio's theme instead of BlockNote's fixed greys and browser blues. */

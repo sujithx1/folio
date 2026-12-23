@@ -190,7 +190,7 @@ export const PageEditor = forwardRef<EditorHandle, Props>(function PageEditor(
       editable={editable}
       theme={resolvedTheme}
       slashMenu={false}
-      className="folio-editor -mx-[54px]"
+      className="folio-editor"
     >
       <SuggestionMenuController
         triggerCharacter="/"

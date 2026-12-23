@@ -49,25 +49,26 @@ export function SettingsDialog({ workspace, user }: { workspace: Workspace; user
   const { settingsOpen, setSettingsOpen, settingsTab, setSettingsTab } = useUi();
   return (
     <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
-      <DialogContent className="flex h-[min(640px,85vh)] max-w-[calc(100%-2rem)] gap-0 overflow-hidden p-0 sm:max-w-4xl">
+      {/* On phones the menu becomes a row of tabs above the content. */}
+      <DialogContent className="flex h-[min(640px,85vh)] max-w-[calc(100%-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl sm:flex-row">
         <DialogTitle className="sr-only">Settings</DialogTitle>
-        <nav className="w-52 shrink-0 border-r bg-muted/40 p-2">
-          <p className="px-2 pt-2 pb-1 text-xs text-muted-foreground">Settings</p>
+        <nav className="flex shrink-0 gap-1 overflow-x-auto border-b bg-muted/40 p-2 pr-12 sm:block sm:w-52 sm:border-r sm:border-b-0 sm:pr-2">
+          <p className="hidden px-2 pt-2 pb-1 text-xs text-muted-foreground sm:block">Settings</p>
           {TABS.map((t) => (
             <button
               type="button"
               key={t.id}
               onClick={() => setSettingsTab(t.id)}
               className={cn(
-                "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent",
+                "flex shrink-0 items-center gap-2 rounded-md px-2 py-1.5 text-sm whitespace-nowrap hover:bg-accent sm:w-full",
                 settingsTab === t.id && "bg-accent font-medium",
               )}
             >
-              <t.icon className="size-4 text-muted-foreground" /> {t.label}
+              <t.icon className="hidden size-4 text-muted-foreground sm:block" /> {t.label}
             </button>
           ))}
         </nav>
-        <div className="flex-1 overflow-y-auto p-8">
+        <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-8">
           {settingsTab === "account" && <AccountTab user={user} />}
           {settingsTab === "workspace" && <WorkspaceTab workspace={workspace} />}
           {settingsTab === "members" && <MembersTab workspace={workspace} user={user} />}
@@ -135,7 +136,7 @@ function AccountTab({ user }: { user: SessionUser }) {
       </Section>
       <Section title="Appearance" description="Choose how Folio looks on this device.">
         <Select value={theme} onValueChange={(v) => setTheme(v as typeof theme)}>
-          <SelectTrigger className="w-40">
+          <SelectTrigger className="w-48">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -286,8 +287,9 @@ function MembersTab({ workspace, user }: { workspace: Workspace; user: SessionUs
           title="Invite people"
           description="They'll get an email with a link to join. Links expire after 7 days."
         >
-          <form onSubmit={onInvite} className="flex gap-2">
+          <form onSubmit={onInvite} className="flex flex-wrap gap-2">
             <Input
+              className="min-w-56 flex-1"
               type="email"
               placeholder="name@company.com"
               value={email}
