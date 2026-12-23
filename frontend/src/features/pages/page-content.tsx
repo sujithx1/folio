@@ -89,8 +89,11 @@ export function PageContent({
         />
         <div
           className={cn(
-            "mx-auto w-full flex-1 px-12 pb-32 sm:px-24",
-            (variant === "peek" || isDatabase) && "px-6 sm:px-12",
+            // --editor-gutter matches the side padding wherever it is under the editor's 54px.
+            variant === "peek" || isDatabase
+              ? "px-6 [--editor-gutter:24px] sm:px-12 sm:[--editor-gutter:48px]"
+              : "px-12 [--editor-gutter:48px] sm:px-24 sm:[--editor-gutter:54px]",
+            "mx-auto w-full flex-1 pb-32",
             wide ? "max-w-none" : "max-w-[52rem]",
           )}
         >
