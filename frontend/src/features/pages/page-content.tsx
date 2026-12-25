@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { hexColorFor } from "@/components/user-avatar";
 import { CommentsButton, CommentsPanel } from "@/features/comments/comments-panel";
 import { DatabaseView } from "@/features/database/database-view";
 import { RowProperties } from "@/features/database/row-properties";
-import { type EditorHandle, PageEditor } from "@/features/editor/editor";
+import type { EditorHandle } from "@/features/editor/editor";
 import { Presence } from "@/features/editor/presence";
 import { useCollabDoc } from "@/features/editor/use-collab-doc";
 import { RelatedPages } from "@/features/search/related-pages";
@@ -14,6 +14,21 @@ import { cn } from "@/lib/utils";
 import { useRecent } from "@/stores/recent";
 import { canEdit, PageHeaderBar, PageTitleBlock, TrashBanner } from "./page-view";
 import { pageQuery } from "./queries";
+
+// The editor is most of the page code, so it loads in its own chunk. loadEditor() starts the
+// download as soon as we know the page has a body, while the live document is still syncing.
+const loadEditor = () => import("@/features/editor/editor");
+const PageEditor = lazy(() => loadEditor().then((m) => ({ default: m.PageEditor })));
+
+function PageSkeleton() {
+  return (
+    <div role="status" className="space-y-3 pt-2" aria-label="Loading page">
+      <div className="h-4 w-3/4 animate-pulse rounded bg-muted" />
+      <div className="h-4 w-1/2 animate-pulse rounded bg-muted" />
+      <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
+    </div>
+  );
+}
 
 /** Everything below the app chrome for one page: header, title, and the body for its type. */
 export function PageContent({
@@ -38,6 +53,10 @@ export function PageContent({
   const editorRef = useRef<EditorHandle>(null);
   const visit = useRecent((s) => s.visit);
   const [commentsOpen, setCommentsOpen] = useState(false);
+
+  useEffect(() => {
+    if (page && !isDatabase) loadEditor();
+  }, [page, isDatabase]);
 
   useEffect(() => {
     if (page && !page.inTrash && variant === "full") {
@@ -101,21 +120,19 @@ export function PageContent({
           {isDatabase ? (
             <DatabaseView databaseId={page.id} />
           ) : collab?.ready ? (
-            <PageEditor
-              key={pageId}
-              ref={editorRef}
-              collab={collab}
-              user={me}
-              editable={canEdit(page)}
-              pageId={page.id}
-              workspaceId={page.workspaceId}
-            />
+            <Suspense fallback={<PageSkeleton />}>
+              <PageEditor
+                key={pageId}
+                ref={editorRef}
+                collab={collab}
+                user={me}
+                editable={canEdit(page)}
+                pageId={page.id}
+                workspaceId={page.workspaceId}
+              />
+            </Suspense>
           ) : (
-            <div role="status" className="space-y-3 pt-2" aria-label="Loading page">
-              <div className="h-4 w-3/4 animate-pulse rounded bg-muted" />
-              <div className="h-4 w-1/2 animate-pulse rounded bg-muted" />
-              <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
-            </div>
+            <PageSkeleton />
           )}
           {variant === "full" && !isDatabase && (
             <RelatedPages pageId={page.id} workspaceId={page.workspaceId} />
