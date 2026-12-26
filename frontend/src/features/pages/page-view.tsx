@@ -24,7 +24,7 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
-import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
+import { Fragment, lazy, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { api, unwrap } from "@/api/client";
 import { CoverPicker, coverStyle, randomCover } from "@/components/pickers/cover-picker";
@@ -48,7 +48,6 @@ import { cn } from "@/lib/utils";
 import { useActiveEditor } from "@/stores/editor";
 import { useUi } from "@/stores/ui";
 import { exportCsv, exportHtml, exportMarkdown, printPage } from "./export";
-import { HistoryDialog } from "./history-dialog";
 import { PageIcon } from "./page-tree";
 import {
   type Page,
@@ -62,6 +61,8 @@ import {
 
 export const canEdit = (page: Page) =>
   !page.inTrash && !page.isLocked && (page.access === "edit" || page.access === "full");
+
+const HistoryDialog = lazy(() => import("./history-dialog").then((m) => ({ default: m.HistoryDialog })));
 
 export function PageHeaderBar({ page, actions }: { page: Page; actions?: ReactNode }) {
   const navigate = useNavigate();
@@ -143,6 +144,9 @@ function PageMenu({ page }: { page: Page }) {
   const editable = page.access === "edit" || page.access === "full";
   const editor = useActiveEditor((s) => s.byPage[page.id]);
   const [historyOpen, setHistoryOpen] = useState(false);
+  // Mounted on first open (it pulls in the editor), then kept so closing still animates.
+  const [historyUsed, setHistoryUsed] = useState(false);
+  if (historyOpen && !historyUsed) setHistoryUsed(true);
   const qc = useQueryClient();
   const template = useMutation({
     mutationFn: (isTemplate: boolean) =>
@@ -164,7 +168,11 @@ function PageMenu({ page }: { page: Page }) {
 
   return (
     <>
-      <HistoryDialog page={page} open={historyOpen} onOpenChange={setHistoryOpen} />
+      {historyUsed && (
+        <Suspense fallback={null}>
+          <HistoryDialog page={page} open={historyOpen} onOpenChange={setHistoryOpen} />
+        </Suspense>
+      )}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon" className="size-8 text-foreground/75" aria-label="Page options">
