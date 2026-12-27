@@ -7,7 +7,6 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Fragment, useMemo } from "react";
 import * as Y from "yjs";
-import { z } from "zod";
 import { Logo } from "@/components/logo";
 import { coverStyle } from "@/components/pickers/cover-picker";
 import { useTheme } from "@/components/theme";
@@ -17,11 +16,14 @@ import { FRAGMENT } from "@/features/editor/use-collab-doc";
 import { PageIcon } from "@/features/pages/page-tree";
 import { PublicShare } from "@/features/sharing/public-context";
 import { PublicDatabase, publicPageQuery } from "@/features/sharing/public-database";
+import { optionalUuid } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 
 /** A page published to the web: read-only, no sign-in needed. */
 export const Route = createFileRoute("/s/$token")({
-  validateSearch: z.object({ page: z.string().uuid().optional() }),
+  validateSearch: (search: Record<string, unknown>): { page?: string } => ({
+    page: optionalUuid(search.page),
+  }),
   component: PublicPage,
 });
 

@@ -1,15 +1,18 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { toast } from "sonner";
-import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AuthLayout } from "@/features/auth/auth-layout";
 import { authClient } from "@/lib/auth-client";
+import { optionalString } from "@/lib/search-params";
 
 export const Route = createFileRoute("/reset-password")({
-  validateSearch: z.object({ token: z.string().optional(), error: z.string().optional() }),
+  validateSearch: (search: Record<string, unknown>): { token?: string; error?: string } => ({
+    token: optionalString(search.token),
+    error: optionalString(search.error),
+  }),
   component: ResetPassword,
 });
 
