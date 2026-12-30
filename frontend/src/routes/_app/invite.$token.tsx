@@ -6,6 +6,7 @@ import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { WorkspaceIcon } from "@/components/user-avatar";
 import { authClient } from "@/lib/auth-client";
+import { clearOfflineData } from "@/lib/offline-cache";
 
 export const Route = createFileRoute("/_app/invite/$token")({ component: Invite });
 
@@ -84,7 +85,8 @@ function Invite() {
                   onClick={async () => {
                     await authClient.signOut();
                     qc.setQueryData(["session"], null);
-                    navigate({ to: "/login", search: { redirect: `/invite/${token}` } });
+                    await navigate({ to: "/login", search: { redirect: `/invite/${token}` } });
+                    await clearOfflineData(qc);
                   }}
                 >
                   Sign in with another account

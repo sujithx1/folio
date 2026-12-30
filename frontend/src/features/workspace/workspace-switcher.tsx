@@ -14,7 +14,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { WorkspaceIcon } from "@/components/user-avatar";
-import { authClient, type SessionUser } from "@/lib/auth-client";
+import { authClient, type SessionUser, sessionQuery } from "@/lib/auth-client";
+import { clearOfflineData } from "@/lib/offline-cache";
 import { useUi } from "@/stores/ui";
 import { type Workspace, workspacesQuery } from "./queries";
 
@@ -76,8 +77,11 @@ export function WorkspaceSwitcher({ workspace, user }: { workspace: Workspace; u
         <DropdownMenuItem
           onSelect={async () => {
             await authClient.signOut();
-            qc.clear();
-            navigate({ to: "/login" });
+            // Leave the app first: open screens would put their data straight back in the cache.
+            qc.setQueryData(sessionQuery.queryKey, null);
+            await navigate({ to: "/login" });
+            // Then nothing from this account stays on the device: cached data and offline page copies.
+            await clearOfflineData(qc);
           }}
         >
           <LogOut className="size-4" /> Log out

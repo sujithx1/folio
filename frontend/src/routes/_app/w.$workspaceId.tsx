@@ -14,13 +14,18 @@ import { Sidebar } from "@/features/shell/sidebar";
 import { lastWorkspace, workspaceQuery } from "@/features/workspace/queries";
 import { SettingsDialog } from "@/features/workspace/settings-dialog";
 import { sessionQuery } from "@/lib/auth-client";
+import { ensureCached, notSavedOffline } from "@/lib/offline-cache";
 import { cn } from "@/lib/utils";
 import { useUi } from "@/stores/ui";
 
 export const Route = createFileRoute("/_app/w/$workspaceId")({
   beforeLoad: async ({ context, params }) => {
     try {
-      const workspace = await context.queryClient.ensureQueryData(workspaceQuery(params.workspaceId));
+      const workspace = await ensureCached(
+        context.queryClient,
+        workspaceQuery(params.workspaceId),
+        notSavedOffline("workspace"),
+      );
       lastWorkspace.set(workspace.id);
       return { workspace };
     } catch (e) {

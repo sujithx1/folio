@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AuthLayout, GoogleButton } from "@/features/auth/auth-layout";
-import { authClient, authFeaturesQuery, refreshSession, sessionQuery, WEB_URL } from "@/lib/auth-client";
+import { authClient, authFeaturesQuery, loadSession, refreshSession, WEB_URL } from "@/lib/auth-client";
 import { optionalString } from "@/lib/search-params";
 
 export const Route = createFileRoute("/signup")({
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/signup")({
     redirect: optionalString(search.redirect),
   }),
   beforeLoad: async ({ context }) => {
-    if (await context.queryClient.ensureQueryData(sessionQuery)) throw redirect({ to: "/" });
+    if (await loadSession(context.queryClient)) throw redirect({ to: "/" });
   },
   component: Signup,
 });

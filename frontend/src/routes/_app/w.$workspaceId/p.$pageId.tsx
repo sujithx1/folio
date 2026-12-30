@@ -3,11 +3,12 @@ import { ApiError } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { PageContent } from "@/features/pages/page-content";
 import { pageQuery } from "@/features/pages/queries";
+import { ensureCached, notSavedOffline } from "@/lib/offline-cache";
 import { useTree } from "@/stores/tree";
 
 export const Route = createFileRoute("/_app/w/$workspaceId/p/$pageId")({
   loader: async ({ context, params }) => {
-    const page = await context.queryClient.ensureQueryData(pageQuery(params.pageId));
+    const page = await ensureCached(context.queryClient, pageQuery(params.pageId), notSavedOffline("page"));
     // Open the sidebar down to this page.
     useTree.getState().expand(page.breadcrumbs.slice(0, -1).map((c) => c.id));
     return null;
