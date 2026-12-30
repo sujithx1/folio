@@ -1,0 +1,53 @@
+# Deploys the API when a push to main changes backend/.
+#
+# Runs on the self-hosted runner on the server, in the checkout that already has .env, and calls
+# backend/deploy.sh: git pull, build the image, restart the container, wait until it is healthy.
+# The job fails if any of that fails, so a red run means the old container is still serving.
+#
+# Only pushes to main (and manual runs by you) start it, never pull requests: the repo is public,
+# and a pull request from a fork must not get to run commands on the server.
+name: Deploy backend
+
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**"]
+  workflow_dispatch:
+
+# One deploy at a time; a push during a deploy waits for it instead of cancelling it.
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  DEPLOY_DIR: /home/sujith-c/sujith/folio/backend
+
+jobs:
+  deploy:
+    if: github.repository == 'sujithx1/folio' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 20
+    steps:
+      - name: Check the server checkout
+        working-directory: ${{ env.DEPLOY_DIR }}
+        run: |
+          branch="$(git rev-parse --abbrev-ref HEAD)"
+          if [ "$branch" != "main" ]; then
+            echo "::error::$DEPLOY_DIR is on '$branch', not main."
+            exit 1
+          fi
+          echo "Server is at $(git log --oneline -1)"
+
+      - name: Deploy
+        working-directory: ${{ env.DEPLOY_DIR }}
+        run: ./deploy.sh
+
+      - name: Show what is running
+        if: always()
+        working-directory: ${{ env.DEPLOY_DIR }}
+        run: |
+          echo "Deployed $(git log --oneline -1) (pushed: ${GITHUB_SHA::7})"
+          ./deploy.sh status

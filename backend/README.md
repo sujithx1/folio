@@ -85,4 +85,21 @@ The API listens on `PORT` from `.env` (4100 if unset). Host networking needs a L
 server; on a Mac, turn on host networking in Docker Desktop. `./deploy.sh status`, `logs` and `stop`
 do what they say.
 
+### Deploying on every push
+
+`.github/workflows/deploy-backend.yml` runs `./deploy.sh` on the server whenever a push to `main`
+changes `backend/` (pushes that only touch the frontend don't deploy). You can also start it by hand
+from the Actions tab (**Deploy backend → Run workflow**). It needs a self-hosted runner on the server:
+
+1. On GitHub: **Settings → Actions → Runners → New self-hosted runner → Linux**, and run the commands
+   it shows on the server, as the user that owns the checkout (`sujith-c`), not as root.
+2. Install it as a service so it survives reboots: `sudo ./svc.sh install sujith-c && sudo ./svc.sh start`.
+3. That user must be able to run Docker without sudo (`sudo usermod -aG docker sujith-c`, then sign
+   in again and restart the runner).
+
+The workflow deploys from the checkout at `/home/sujith-c/sujith/folio/backend` (change `DEPLOY_DIR`
+in the workflow if it moves), so `.env` stays on the server and never goes near GitHub. The repo is
+public: keep self-hosted jobs on `push` to `main` only, never on `pull_request`, or a fork could run
+commands on the server.
+
 On hold for later: file uploads and media, and notifications.
