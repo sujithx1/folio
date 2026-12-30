@@ -22,6 +22,7 @@ import { useActiveEditor } from "@/stores/editor";
 import { usePendingImport } from "@/stores/imports";
 import { type FolioEditor, schema } from "./blocks";
 import { syntaxHighlighting } from "./highlighter";
+import { pasteHandler } from "./paste";
 import { type CollabState, FRAGMENT } from "./use-collab-doc";
 
 export type EditorHandle = { focusStart: () => void };
@@ -55,6 +56,7 @@ export const PageEditor = forwardRef<EditorHandle, Props>(function PageEditor(
         syntaxHighlighting(),
       ],
       tables: { headers: true, cellBackgroundColor: true, cellTextColor: true },
+      pasteHandler,
       // File uploads are on hold: images, video and files are added by link only.
       uploadFile: undefined,
     },
