@@ -12,7 +12,7 @@ import { auth, authFeatures } from "./auth";
 import { sessionMiddleware } from "./auth/middleware";
 import { env } from "./env";
 import { withBasePath } from "./lib/base-path";
-import { isAllowedOrigin, openOrigins } from "./lib/origins";
+import { isAllowedOrigin } from "./lib/origins";
 import { rateLimit } from "./lib/rate-limit";
 import type { AppEnv } from "./lib/types";
 import { commentsRouter } from "./routes/comments";
@@ -46,8 +46,9 @@ export function createApp() {
   app.use(
     "*",
     cors({
-      // Echo the caller's origin when any origin is allowed: a literal "*" can't carry cookies.
-      origin: openOrigins ? (origin) => origin || null : env.WEB_URL,
+      // Echo the caller's origin when it is allowed (the frontend, the mobile app, or any origin
+      // when origins are open): a literal "*" can't carry cookies.
+      origin: (origin) => (origin && isAllowedOrigin(origin) ? origin : null),
       credentials: true,
       allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
       allowHeaders: ["Content-Type", "Authorization"],

@@ -49,3 +49,48 @@ describe("token login", () => {
     expect(res.status).toBe(401);
   });
 });
+
+/** The mobile app's pages have a fixed origin of their own (see lib/origins.ts). */
+describe("mobile app origin", () => {
+  const APP = "capacitor://localhost";
+  const json = { Origin: APP, "Content-Type": "application/json" };
+
+  test("the app can sign in and use the API with its token", async () => {
+    const res = await app.request("/api/auth/sign-in/email", {
+      method: "POST",
+      headers: json,
+      body: JSON.stringify({ email: "token@test.local", password: "password123" }),
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("access-control-allow-origin")).toBe(APP);
+    const appToken = res.headers.get("set-auth-token") ?? "";
+    expect(appToken.length).toBeGreaterThan(20);
+
+    const created = await app.request("/api/workspaces", {
+      method: "POST",
+      headers: { ...json, Authorization: `Bearer ${appToken}` },
+      body: JSON.stringify({ name: "From the app" }),
+    });
+    expect(created.status).toBe(201);
+    expect(created.headers.get("access-control-allow-origin")).toBe(APP);
+  });
+
+  test("the browser preflight for the app is answered", async () => {
+    const res = await app.request("/api/workspaces", {
+      method: "OPTIONS",
+      headers: { Origin: APP, "Access-Control-Request-Method": "POST" },
+    });
+    expect(res.headers.get("access-control-allow-origin")).toBe(APP);
+  });
+
+  test("another website is still turned away", async () => {
+    // No CORS header: a browser won't let that site read any answer.
+    const res = await app.request("/api/workspaces", { headers: { Origin: "https://evil.example" } });
+    expect(res.headers.get("access-control-allow-origin")).toBeNull();
+    const preflight = await app.request("/api/workspaces", {
+      method: "OPTIONS",
+      headers: { Origin: "https://evil.example", "Access-Control-Request-Method": "POST" },
+    });
+    expect(preflight.headers.get("access-control-allow-origin")).toBeNull();
+  });
+});
