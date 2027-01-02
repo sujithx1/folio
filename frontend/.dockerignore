@@ -2,3 +2,7 @@ node_modules
 dist
 .env
 .env.*
+
+# The iOS app is built on a Mac with Xcode, never in this image
+ios
+assets

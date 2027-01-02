@@ -18,3 +18,6 @@ playwright-report/
 # OS / editor
 .DS_Store
 *.log
+
+# App icon and launch screen: the SVGs are the source, the PNGs are generated (bun run app:assets)
+frontend/assets/*.png

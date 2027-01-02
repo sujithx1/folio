@@ -36,13 +36,16 @@ function findLoadWhenUsedChunks(): Plugin {
   };
 }
 
-export default defineConfig({
+// "app" mode (bun run app:build) builds the web app for the mobile app: see capacitor.config.ts.
+export default defineConfig(({ mode }) => ({
   plugins: [
     tanstackRouter({ target: "react", autoCodeSplitting: true }),
     react(),
     tailwindcss(),
     findLoadWhenUsedChunks(),
     VitePWA({
+      // The mobile app carries its own files, so it has no use for a service worker.
+      disable: mode === "app",
       registerType: "autoUpdate",
       injectRegister: "script-defer",
       manifest: false,
@@ -72,4 +75,4 @@ export default defineConfig({
   ],
   resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
   server: { port: 5180, strictPort: true },
-});
+}));
